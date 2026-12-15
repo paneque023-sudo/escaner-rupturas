@@ -32,9 +32,9 @@ NASDAQ_100 = [
     "MU", "ADI", "SBUX", "LRCX", "MELI", "KLAC", "MDLZ", "INTC", "CTAS", "PYPL",
     "SNPS", "CDNS", "REGN", "CRWD", "MAR", "ORLY", "CEG", "ABNB", "MRVL", "FTNT",
     "CSX", "WDAY", "ADSK", "ROP", "DASH", "PCAR", "NXPI", "CHTR", "MNST", "AEP",
-    "PAYX", "TTD", "CPRT", "FAST", "ROST", "KDP", "ODFL", "EA", "BKR", "VRSK",
+    "PAYX", "TTD", "CPRT", "FAST", "ROST", "KDP", "ODFL", "BKR", "VRSK",
     "CTSH", "FANG", "EXC", "GEHC", "XEL", "DDOG", "KHC", "LULU", "IDXX", "CCEP",
-    "TEAM", "ZS", "CSGP", "ANSS", "TTWO", "ON", "DXCM", "CDW", "BIIB", "WBD",
+    "TEAM", "ZS", "CSGP", "TTWO", "ON", "DXCM", "CDW", "BIIB",
     "GFS", "MDB", "ILMN", "ARM", "PLTR", "APP", "AXON", "MSTR", "SHOP", "AZN",
 ]
 
