@@ -32,8 +32,8 @@ import pandas as pd
 import activos
 
 # ---------------------------------------------------------------- ajustes
-K_PIVOTE = 3            # velas a cada lado para confirmar un mínimo/máximo
-TOQUES_MIN = 2          # toques mínimos para que un nivel cuente
+K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
+TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
 MAX_VELAS_DESDE_ROTURA = 60   # la directriz tuvo que romperse hace como mucho N velas
@@ -105,7 +105,21 @@ def pivotes(low, high, hasta, k=K_PIVOTE):
     return mins, maxs
 
 
-def niveles(precios, tol):
+def estructura(c, h, l, mins, maxs, t):
+    """Regla de Hugo: un mínimo solo vale para la directriz si DESPUÉS el precio
+    rompió (cerró por encima de) el máximo anterior a ese mínimo.
+    Devuelve (mínimos válidos, máximos rotos). Los máximos rotos son los niveles
+    importantes: al romperse pasan a ser soporte."""
+    validos = []
+    for i in mins:
+        previos = [j for j in maxs if j < i]
+        if previos and (c[i + 1:t] > h[previos[-1]]).any():
+            validos.append(i)
+    rotos = [j for j in maxs if (c[j + 1:t] > h[j]).any()]
+    return validos, rotos
+
+
+def niveles(precios, tol, minimo=None):
     """Agrupa precios de giro cercanos. Devuelve [(nivel, toques)] con 2+ toques."""
     if not precios:
         return []
@@ -118,7 +132,7 @@ def niveles(precios, tol):
             grupos.append(actual)
             actual = [x]
     grupos.append(actual)
-    return [(float(np.mean(g)), len(g)) for g in grupos if len(g) >= TOQUES_MIN]
+    return [(float(np.mean(g)), len(g)) for g in grupos if len(g) >= (minimo or TOQUES_MIN)]
 
 
 def directriz_alcista(low, close, mins, t, atr):
@@ -153,7 +167,8 @@ def senal_venta(o, h, l, c, atr, t):
     """¿La vela t da señal de VENTA? Devuelve un dict o None."""
     if t < 30:
         return None
-    mins, maxs = pivotes(l, h, t - 1)
+    mins_todos, maxs = pivotes(l, h, t - 1)
+    mins, maxs_rotos = estructura(c, h, l, mins_todos, maxs, t)
     d = directriz_alcista(l, c, mins, t, atr)
     if not d:
         return None
@@ -164,7 +179,10 @@ def senal_venta(o, h, l, c, atr, t):
         return None
 
     tol = TOL_NIVEL_ATR * atr[t]
-    lvls = niveles([l[i] for i in mins] + [h[i] for i in maxs], tol)
+    # niveles importantes: máximos que se rompieron (ahora soporte) y mínimos válidos
+    # + dobles suelos/techos (2 toques) de cualquier giro
+    lvls = niveles([l[i] for i in mins] + [h[i] for i in maxs_rotos], tol, minimo=1) \
+        + niveles([l[i] for i in mins_todos] + [h[i] for i in maxs], tol)
 
     # soporte roto en esta vela: estaba cerrando por encima hace poco y ahora cierra debajo
     rotos = [

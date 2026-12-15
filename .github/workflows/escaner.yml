@@ -9,6 +9,10 @@ on:
         description: "Opcional: símbolo para ver sus señales pasadas (ej. ^GSPC)"
         required: false
         default: ""
+      enviar:
+        description: "En la prueba con historial, ¿mandar a Telegram? (si/no)"
+        required: false
+        default: "si"
 
 permissions:
   contents: write             # para guardar estado.json (avisos ya enviados)
@@ -34,7 +38,9 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python escaner.py --historico "${{ github.event.inputs.historico }}" --telegram
+        run: |
+          if [ "${{ github.event.inputs.enviar }}" = "si" ]; then F=--telegram; else F=; fi
+          python escaner.py --historico "${{ github.event.inputs.historico }}" $F
 
       - name: Escanear todos los activos
         if: ${{ github.event.inputs.historico == '' }}
