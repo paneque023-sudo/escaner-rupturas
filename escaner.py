@@ -300,6 +300,26 @@ def directriz_vigente(low, close, mins, T, atr):
     return None
 
 
+def niveles_fuertes(l, h, T, atr_T):
+    """Soportes/resistencias FUERTES: zonas donde el precio giró 3 o más veces, o que han
+    funcionado a la vez como techo y como suelo (cambio de papel). No cualquier giro suelto."""
+    mt, mx = pivotes(l, h, T - 1, 2)
+    puntos = sorted([(l[i], "L") for i in mt] + [(h[i], "H") for i in mx])
+    if not puntos:
+        return []
+    tol = TOL_NIVEL_ATR * atr_T
+    grupos, g = [], [puntos[0]]
+    for p in puntos[1:]:
+        if p[0] - g[0][0] <= 2 * tol:
+            g.append(p)
+        else:
+            grupos.append(g)
+            g = [p]
+    grupos.append(g)
+    return [(float(np.mean([x for x, _ in gg])), len(gg)) for gg in grupos
+            if len(gg) >= 3 or len({t for _, t in gg}) == 2]
+
+
 def objetivos_rosas(df, t, direccion, superior, stop, marco_sup):
     """Niveles de salida (los rosas de Hugo): media 200 del gráfico de la señal y del superior,
     soportes/resistencias y directriz vigente del gráfico superior. Devuelve [(precio, etiqueta)]
@@ -321,12 +341,10 @@ def objetivos_rosas(df, t, direccion, superior, stop, marco_sup):
             o, h, l, c = _arrays(sup, sgn)
             atr = calc_atr(sup).values
             T = len(sup) - 1
-            mt, mx = pivotes(l, h, T - 1)
-            mv, mr = estructura(c, h, l, mt, mx, T + 1)
-            tol = TOL_NIVEL_ATR * atr[T]
-            for nv, _ in niveles([l[i] for i in mv] + [h[i] for i in mr], tol, minimo=1) \
-                    + zonas_congestion(c, T + 1, atr[T]):
-                cand.append((nv, f"{'soporte' if sgn == 1 else 'resistencia'} {n}"))
+            for nv, tq in niveles_fuertes(l, h, T, atr[T]):
+                cand.append((nv, f"{'soporte' if sgn == 1 else 'resistencia'} fuerte {n} ({tq} toques)"))
+            mt, mx = pivotes(l, h, T - 1, K_MAYOR)          # directriz de giros grandes
+            mv, _ = estructura(c, h, l, mt, mx, T + 1)
             d = directriz_vigente(l, c, mv, T, atr)
             if d is not None:
                 cand.append((d, f"directriz {n}"))
