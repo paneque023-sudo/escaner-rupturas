@@ -42,6 +42,7 @@ VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
 SEPARACION_MIN = 10     # velas mínimas entre los dos puntos de la directriz
 PENDIENTE_MIN_ATR = 0.02  # pendiente mínima (x ATR por vela): descarta líneas casi planas
+RB_MIN = 1.5            # beneficio/riesgo mínimo hasta el objetivo (si no hay objetivo claro, se avisa igual)
 ZONA = "Europe/Madrid"
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
@@ -200,6 +201,8 @@ def senal_venta(o, h, l, c, atr, t):
 
     riesgo = stop - c[t]
     rb = (c[t] - objetivo) / riesgo if objetivo is not None and riesgo > 0 else None
+    if rb is not None and rb < RB_MIN:
+        return None
     return {
         "dir": "venta", "t": t, "cierre": c[t], "nivel": soporte, "toques": toques,
         "linea": linea_t, "linea_pts": (i1, p1, i2, p2, pend), "rotura_linea": rotura,
