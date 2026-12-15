@@ -1,0 +1,428 @@
+"""
+Escáner de rupturas de Hugo
+===========================
+
+Regla (velas de 4 horas, solo velas YA cerradas):
+
+  VENTA  -> la vela cierra por debajo de la directriz alcista
+            Y por debajo de un soporte (nivel con 2 o más toques).
+  COMPRA -> la vela cierra por encima de la directriz bajista
+            Y por encima de una resistencia (nivel con 2 o más toques).
+
+Para cada señal calcula un stop orientativo (encima/debajo del último
+retesteo), un parcial (el siguiente mínimo/máximo relevante) y un objetivo
+(el siguiente soporte/resistencia), dibuja el gráfico y lo manda por Telegram.
+
+Uso:
+  python escaner.py                      # escanea todos los activos y avisa
+  python escaner.py --historico ^GSPC    # lista las señales pasadas de un activo
+  python escaner.py --csv datos.csv --simbolo TEST --historico TEST
+                                         # igual, con datos 1h de un CSV
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+import activos
+
+# ---------------------------------------------------------------- ajustes
+K_PIVOTE = 3            # velas a cada lado para confirmar un mínimo/máximo
+TOQUES_MIN = 2          # toques mínimos para que un nivel cuente
+TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
+VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
+MAX_VELAS_DESDE_ROTURA = 60   # la directriz tuvo que romperse hace como mucho N velas
+DIAS_DATOS = 200        # historial que se descarga (datos de 1 h)
+VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
+K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
+SEPARACION_MIN = 10     # velas mínimas entre los dos puntos de la directriz
+PENDIENTE_MIN_ATR = 0.02  # pendiente mínima (x ATR por vela): descarta líneas casi planas
+ZONA = "Europe/Madrid"
+
+CARPETA = os.path.dirname(os.path.abspath(__file__))
+ESTADO = os.path.join(CARPETA, "estado.json")
+SALIDA = os.path.join(CARPETA, "salida")
+
+
+# ---------------------------------------------------------------- velas
+def velas_4h(df1h, simbolo, ahora=None):
+    """Convierte velas de 1 h en velas de 4 h y quita la que aún no ha cerrado."""
+    ahora = ahora or pd.Timestamp.now(tz="UTC")
+    df = df1h.dropna(subset=["Open", "High", "Low", "Close"]).copy()
+    if df.empty:
+        return df
+    if df.index.tz is None:
+        df.index = df.index.tz_localize("UTC")
+    df = df[df.index + pd.Timedelta(hours=1) <= ahora]      # fuera la vela de 1 h en curso
+    agg = {"Open": "first", "High": "max", "Low": "min", "Close": "last"}
+
+    if activos.mercado_24h(simbolo):
+        utc = df.tz_convert("UTC")
+        v = utc.resample("4h").agg(agg).dropna()
+        v = v[v.index + pd.Timedelta(hours=4) <= ahora]
+        return v
+
+    # Acciones e índices: bloques de 4 velas de 1 h desde la apertura de cada sesión
+    filas, indices = [], []
+    for _, dia in df.groupby(df.index.date):
+        for i in range(0, len(dia), 4):
+            trozo = dia.iloc[i:i + 4]
+            completa = (
+                len(trozo) == 4
+                or i + 4 >= len(dia) and (ahora - trozo.index[-1]) >= pd.Timedelta(hours=2)
+            )
+            if not completa:
+                continue
+            filas.append({
+                "Open": trozo["Open"].iloc[0], "High": trozo["High"].max(),
+                "Low": trozo["Low"].min(), "Close": trozo["Close"].iloc[-1],
+            })
+            indices.append(trozo.index[0])
+    return pd.DataFrame(filas, index=pd.DatetimeIndex(indices))
+
+
+def calc_atr(df, n=14):
+    h, l, c = df["High"], df["Low"], df["Close"]
+    tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    return tr.rolling(n, min_periods=1).mean()
+
+
+# ---------------------------------------------------------------- piezas del análisis
+def pivotes(low, high, hasta, k=K_PIVOTE):
+    """Mínimos y máximos confirmados (k velas a cada lado) que ya existían en la vela 'hasta'."""
+    mins, maxs = [], []
+    for i in range(k, hasta - k + 1):
+        if low[i] == low[i - k:i + k + 1].min():
+            mins.append(i)
+        if high[i] == high[i - k:i + k + 1].max():
+            maxs.append(i)
+    return mins, maxs
+
+
+def niveles(precios, tol):
+    """Agrupa precios de giro cercanos. Devuelve [(nivel, toques)] con 2+ toques."""
+    if not precios:
+        return []
+    p = sorted(precios)
+    grupos, actual = [], [p[0]]
+    for x in p[1:]:
+        if x - actual[-1] <= tol:
+            actual.append(x)
+        else:
+            grupos.append(actual)
+            actual = [x]
+    grupos.append(actual)
+    return [(float(np.mean(g)), len(g)) for g in grupos if len(g) >= TOQUES_MIN]
+
+
+def directriz_alcista(low, close, mins, t, atr):
+    """Busca la directriz alcista más reciente (dos mínimos crecientes) que el
+    precio respetó hasta romperla. Devuelve (i1, p1, i2, p2, pendiente) o None."""
+    for b in range(len(mins) - 1, 0, -1):
+        i2 = mins[b]
+        for a in range(b - 1, -1, -1):
+            i1 = mins[a]
+            if low[i1] >= low[i2] or i2 - i1 < SEPARACION_MIN:
+                continue
+            pend = (low[i2] - low[i1]) / (i2 - i1)
+            if pend < PENDIENTE_MIN_ATR * atr[i2]:
+                continue
+            linea = low[i1] + pend * (np.arange(i1, t + 1) - i1)
+            cierres = close[i1:t + 1]
+            # respetada: entre i1 e i2 ningún cierre por debajo
+            if (cierres[: i2 - i1 + 1] < linea[: i2 - i1 + 1]).any():
+                continue
+            # primera vela que cierra por debajo después de i2
+            debajo = np.where(cierres[i2 - i1 + 1:] < linea[i2 - i1 + 1:])[0]
+            if len(debajo) == 0:
+                return (i1, low[i1], i2, low[i2], pend, None)
+            rotura = i2 + 1 + int(debajo[0])
+            if t - rotura > MAX_VELAS_DESDE_ROTURA:
+                return None      # la directriz más reciente se rompió hace demasiado
+            return (i1, low[i1], i2, low[i2], pend, rotura)
+    return None
+
+
+def senal_venta(o, h, l, c, atr, t):
+    """¿La vela t da señal de VENTA? Devuelve un dict o None."""
+    if t < 30:
+        return None
+    mins, maxs = pivotes(l, h, t - 1)
+    d = directriz_alcista(l, c, mins, t, atr)
+    if not d:
+        return None
+    i1, p1, i2, p2, pend, rotura = d
+    linea_t = p1 + pend * (t - i1)
+    linea_prev = p1 + pend * (t - 1 - i1)
+    if c[t] >= linea_t:
+        return None
+
+    tol = TOL_NIVEL_ATR * atr[t]
+    lvls = niveles([l[i] for i in mins] + [h[i] for i in maxs], tol)
+
+    # soporte roto en esta vela: estaba cerrando por encima hace poco y ahora cierra debajo
+    rotos = [
+        (nv, tq) for nv, tq in lvls
+        if c[t] < nv and c[max(0, t - VENTANA_RUPTURA):t].max() > nv
+    ]
+    if not rotos:
+        return None
+    soporte, toques = min(rotos, key=lambda x: x[0])     # el más cercano por encima
+
+    # solo el momento en que se cumplen LAS DOS condiciones (no repetir en velas siguientes)
+    if c[t - 1] < linea_prev and c[t - 1] < soporte:
+        return None
+
+    # stop: encima del último retesteo (el último máximo de giro de las 20 velas previas);
+    # si no lo hay, encima del máximo de la vela de ruptura y la anterior
+    retest = [i for i in maxs if t - 20 <= i < t]
+    if retest:
+        base_stop, tipo_stop = h[retest[-1]], "encima del último retesteo"
+    else:
+        base_stop, tipo_stop = max(h[t], h[t - 1]), "encima de la vela de ruptura"
+    stop = base_stop + 0.1 * atr[t]
+
+    # objetivo: el siguiente soporte por debajo
+    mins_mayores, maxs_mayores = pivotes(l, h, t - 1, K_MAYOR)
+    candidatos_obj = [nv for nv, _ in lvls] + [l[i] for i in mins_mayores] + [h[i] for i in maxs_mayores]
+    debajo = [nv for nv in candidatos_obj if nv < c[t] - 1.0 * atr[t]]
+    objetivo = max(debajo) if debajo else None
+
+    # parcial: el mínimo de giro más alto que quede entre la entrada y el objetivo
+    candidatos = [l[i] for i in mins if l[i] < c[t] - 0.3 * atr[t]
+                  and (objetivo is None or l[i] > objetivo + 0.3 * atr[t])]
+    parcial = max(candidatos) if candidatos else None
+
+    riesgo = stop - c[t]
+    rb = (c[t] - objetivo) / riesgo if objetivo is not None and riesgo > 0 else None
+    return {
+        "dir": "venta", "t": t, "cierre": c[t], "nivel": soporte, "toques": toques,
+        "linea": linea_t, "linea_pts": (i1, p1, i2, p2, pend), "rotura_linea": rotura,
+        "stop": stop, "tipo_stop": tipo_stop, "parcial": parcial,
+        "objetivo": objetivo, "rb": rb,
+    }
+
+
+def senal(df, t, direccion):
+    """Señal de venta tal cual; la de compra es la misma regla con el gráfico invertido."""
+    atr = calc_atr(df).values
+    if direccion == "venta":
+        s = senal_venta(df["Open"].values, df["High"].values, df["Low"].values,
+                        df["Close"].values, atr, t)
+        return s
+    # espejo: los máximos pasan a ser mínimos
+    s = senal_venta(-df["Open"].values, -df["Low"].values, -df["High"].values,
+                    -df["Close"].values, atr, t)
+    if not s:
+        return None
+    for k in ("cierre", "nivel", "linea", "stop", "parcial", "objetivo"):
+        if s[k] is not None:
+            s[k] = -s[k]
+    i1, p1, i2, p2, pend = s["linea_pts"]
+    s["linea_pts"] = (i1, -p1, i2, -p2, -pend)
+    s["dir"] = "compra"
+    s["tipo_stop"] = s["tipo_stop"].replace("encima", "debajo")
+    return s
+
+
+# ---------------------------------------------------------------- presentación
+def num(x):
+    """Formato español: 6.959,73"""
+    if x is None:
+        return "—"
+    dec = 2 if abs(x) >= 10 else (4 if abs(x) >= 0.1 else 6)
+    s = f"{x:,.{dec}f}"
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def hora_local(ts):
+    return pd.Timestamp(ts).tz_convert(ZONA).strftime("%d/%m %H:%M")
+
+
+def mensaje(simbolo, nombre, df, s):
+    venta = s["dir"] == "venta"
+    t0 = df.index[s["t"]]
+    lineas = [
+        f"{'🔴 VENTA' if venta else '🟢 COMPRA'} — <b>{nombre}</b> ({simbolo})",
+        f"Vela 4h cerrada (inicio {hora_local(t0)}, hora España)",
+        f"Cierre: <b>{num(s['cierre'])}</b>",
+        f"Rompe {'soporte' if venta else 'resistencia'} {num(s['nivel'])} ({s['toques']} toques) "
+        f"y directriz {'alcista' if venta else 'bajista'} ({num(s['linea'])})",
+        f"Stop orientativo: {num(s['stop'])} ({s['tipo_stop']})",
+        f"Parcial: {num(s['parcial'])}",
+        f"Objetivo: {num(s['objetivo'])}"
+        + ("" if s["objetivo"] is not None else " (sin nivel claro en 4h; mira el diario)"),
+    ]
+    if s["rb"]:
+        lineas.append(f"Beneficio/riesgo hasta objetivo: {s['rb']:.1f} a 1".replace(".", ","))
+    lineas.append("Revisa el gráfico: la entrada la decides tú.")
+    return "\n".join(lineas)
+
+
+def grafico(simbolo, nombre, df, s, ruta):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    t = s["t"]
+    ini = max(0, min(s["linea_pts"][0] - 5, t - 120))
+    v = df.iloc[ini:t + 1]
+    x = np.arange(len(v))
+    fig, ax = plt.subplots(figsize=(9, 5.5), dpi=110)
+    fig.patch.set_facecolor("#131722")
+    ax.set_facecolor("#131722")
+    sube = v["Close"].values >= v["Open"].values
+    col = np.where(sube, "#26a69a", "#ef5350")
+    ax.vlines(x, v["Low"], v["High"], color=col, linewidth=0.8)
+    ax.bar(x, np.abs(v["Close"] - v["Open"]).replace(0, 1e-9),
+           bottom=np.minimum(v["Open"], v["Close"]), color=col, width=0.6)
+
+    i1, p1, i2, p2, pend = s["linea_pts"]
+    xs = np.array([i1, t]) - ini
+    ax.plot(xs, [p1, p1 + pend * (t - i1)], color="#2ecc71", linewidth=1.6, label="Directriz")
+    ax.scatter([i1 - ini, i2 - ini], [p1, p2], color="#2ecc71", s=18, zorder=5)
+    ax.axhline(s["nivel"], color="#e91e63", linewidth=1.4,
+               label=("Soporte roto " if s["dir"] == "venta" else "Resistencia rota ") + num(s["nivel"]))
+    ax.axhline(s["stop"], color="#ff9800", linestyle="--", linewidth=1, label="Stop " + num(s["stop"]))
+    if s["parcial"] is not None:
+        ax.axhline(s["parcial"], color="#ffeb3b", linestyle=":", linewidth=1,
+                   label="Parcial " + num(s["parcial"]))
+    if s["objetivo"] is not None:
+        ax.axhline(s["objetivo"], color="#e91e63", linestyle="--", linewidth=1.2,
+                   label="Objetivo " + num(s["objetivo"]))
+    flecha = "v" if s["dir"] == "venta" else "^"
+    y = v["High"].iloc[-1] if s["dir"] == "venta" else v["Low"].iloc[-1]
+    ax.scatter([t - ini], [y], marker=flecha, s=120, color="#ff1744" if s["dir"] == "venta" else "#00e676", zorder=6)
+
+    paso = max(1, len(v) // 6)
+    ax.set_xticks(x[::paso])
+    ax.set_xticklabels([pd.Timestamp(i).tz_convert(ZONA).strftime("%d/%m") for i in v.index[::paso]],
+                       color="#b2b5be", fontsize=8)
+    ax.tick_params(axis="y", colors="#b2b5be", labelsize=8)
+    ax.yaxis.tick_right()
+    for sp in ax.spines.values():
+        sp.set_color("#2a2e39")
+    ax.grid(color="#2a2e39", linewidth=0.5)
+    ax.set_title(f"{nombre} · 4h · {'VENTA' if s['dir'] == 'venta' else 'COMPRA'}",
+                 color="white", fontsize=11, loc="left")
+    ax.legend(loc="upper left", fontsize=7, facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="white")
+    fig.tight_layout()
+    fig.savefig(ruta, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return ruta
+
+
+def telegram(texto, foto=None):
+    token, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        print("[sin Telegram configurado]\n" + texto + "\n")
+        return
+    import requests
+    url = f"https://api.telegram.org/bot{token}/"
+    if foto:
+        with open(foto, "rb") as f:
+            r = requests.post(url + "sendPhoto", data={"chat_id": chat, "caption": texto, "parse_mode": "HTML"},
+                              files={"photo": f}, timeout=30)
+    else:
+        r = requests.post(url + "sendMessage", data={"chat_id": chat, "text": texto, "parse_mode": "HTML"}, timeout=30)
+    if not r.ok:
+        print("Error Telegram:", r.text)
+
+
+# ---------------------------------------------------------------- datos
+def descargar(simbolos):
+    import yfinance as yf
+    datos = {}
+    for i in range(0, len(simbolos), 40):
+        lote = simbolos[i:i + 40]
+        df = yf.download(lote, period=f"{DIAS_DATOS}d", interval="1h", group_by="ticker",
+                         auto_adjust=False, threads=True, progress=False)
+        for s in lote:
+            try:
+                d = df[s] if isinstance(df.columns, pd.MultiIndex) else df
+                d = d.dropna(how="all")
+                if len(d) > 100:
+                    datos[s] = d
+            except KeyError:
+                pass
+    return datos
+
+
+def leer_csv(ruta):
+    d = pd.read_csv(ruta, index_col=0, parse_dates=True)
+    if d.index.tz is None:
+        d.index = d.index.tz_localize("UTC")
+    return d
+
+
+# ---------------------------------------------------------------- modos
+def escanear():
+    todos = activos.todos()
+    datos = descargar(list(todos))
+    print(f"Datos descargados: {len(datos)}/{len(todos)} activos")
+    estado = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
+    os.makedirs(SALIDA, exist_ok=True)
+    avisos = 0
+    for sim, d1h in datos.items():
+        try:
+            df = velas_4h(d1h, sim)
+            if len(df) < 40:
+                continue
+            for t in range(len(df) - VELAS_A_REVISAR, len(df)):
+                for direccion in ("venta", "compra"):
+                    s = senal(df, t, direccion)
+                    if not s:
+                        continue
+                    clave = f"{sim}|{direccion}"
+                    marca = df.index[t].isoformat()
+                    if estado.get(clave) == marca:
+                        continue      # ya avisado
+                    estado[clave] = marca
+                    nombre = todos[sim]
+                    foto = grafico(sim, nombre, df, s, os.path.join(SALIDA, f"{sim}_{direccion}.png".replace("^", "")))
+                    telegram(mensaje(sim, nombre, df, s), foto)
+                    avisos += 1
+        except Exception as e:      # un activo raro no debe parar el resto
+            print(f"{sim}: error {e}")
+    json.dump(estado, open(ESTADO, "w"), indent=1, sort_keys=True)
+    print(f"Avisos enviados: {avisos}")
+
+
+def historico(sim, d1h, nombre=None, enviar=False):
+    nombre = nombre or activos.todos().get(sim, sim)
+    df = velas_4h(d1h, sim)
+    os.makedirs(SALIDA, exist_ok=True)
+    encontradas = []
+    for t in range(40, len(df)):
+        for direccion in ("venta", "compra"):
+            s = senal(df, t, direccion)
+            if s:
+                encontradas.append(s)
+                ruta = os.path.join(SALIDA, f"{sim}_{direccion}_{t}.png".replace("^", ""))
+                grafico(sim, nombre, df, s, ruta)
+                texto = mensaje(sim, nombre, df, s)
+                print(texto.replace("<b>", "").replace("</b>", "") + f"\n  gráfico: {ruta}\n")
+                if enviar:
+                    telegram(texto, ruta)
+    print(f"{len(encontradas)} señales en {len(df)} velas de 4h")
+    return df, encontradas
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--historico", help="símbolo para ver sus señales pasadas")
+    ap.add_argument("--csv", help="datos de 1h desde un CSV (Open,High,Low,Close)")
+    ap.add_argument("--telegram", action="store_true", help="en modo histórico, mandar también a Telegram")
+    a = ap.parse_args()
+    if a.historico:
+        d = leer_csv(a.csv) if a.csv else descargar([a.historico]).get(a.historico)
+        if d is None:
+            sys.exit("No hay datos para " + a.historico)
+        historico(a.historico, d, enviar=a.telegram)
+    else:
+        escanear()

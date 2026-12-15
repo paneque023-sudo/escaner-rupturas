@@ -1,0 +1,52 @@
+name: Escaner de rupturas
+
+on:
+  schedule:
+    - cron: "7 * * * *"      # cada hora, minuto 7 (hora UTC)
+  workflow_dispatch:          # botón para lanzarlo a mano
+    inputs:
+      historico:
+        description: "Opcional: símbolo para ver sus señales pasadas (ej. ^GSPC)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write             # para guardar estado.json (avisos ya enviados)
+
+concurrency:
+  group: escaner
+  cancel-in-progress: false
+
+jobs:
+  escanear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Prueba con historial
+        if: ${{ github.event.inputs.historico != '' }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python escaner.py --historico "${{ github.event.inputs.historico }}" --telegram
+
+      - name: Escanear todos los activos
+        if: ${{ github.event.inputs.historico == '' }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python escaner.py
+
+      - name: Guardar avisos enviados
+        if: ${{ github.event.inputs.historico == '' }}
+        run: |
+          git config user.name "escaner-bot"
+          git config user.email "escaner-bot@users.noreply.github.com"
+          git add estado.json
+          git diff --cached --quiet || (git commit -m "estado" && git push)
