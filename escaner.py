@@ -36,7 +36,7 @@ K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
-MAX_VELAS_DESDE_ROTURA = 60   # la directriz tuvo que romperse hace como mucho N velas
+MAX_VELAS_DESDE_ROTURA = 120  # la directriz tuvo que romperse hace como mucho N velas
 DIAS_DATOS = 200        # historial que se descarga (datos de 1 h)
 VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
@@ -204,7 +204,7 @@ def senal_venta(o, h, l, c, atr, t):
         base_stop, tipo_stop = h[retest[-1]], "encima del último retesteo"
     else:
         base_stop, tipo_stop = max(h[t], h[t - 1]), "encima de la vela de ruptura"
-    stop = base_stop + 0.1 * atr[t]
+    stop = max(base_stop + 0.1 * atr[t], c[t] + 0.5 * atr[t])   # nunca pegado al precio
 
     # objetivo: el siguiente soporte por debajo
     mins_mayores, maxs_mayores = pivotes(l, h, t - 1, K_MAYOR)
