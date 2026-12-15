@@ -1,2 +1,4 @@
 salida/
 __pycache__/
+opciones/escaner_*.csv
+opciones/escaner_*.xlsx

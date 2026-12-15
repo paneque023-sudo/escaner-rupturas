@@ -1,0 +1,57 @@
+name: Escaner de opciones
+
+on:
+  schedule:
+    - cron: "45 8,9 * * 1-5"   # 8:45 y 9:45 UTC de lunes a viernes; solo sigue la que cae a las 10:45 de España
+  workflow_dispatch:            # botón para lanzarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: escaner                # comparte cola con el de rupturas para no pisarse al guardar
+  cancel-in-progress: false
+
+jobs:
+  opciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: opciones
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: ¿Son las 10:45 en España?
+        id: hora
+        working-directory: .
+        run: |
+          H=$(TZ=Europe/Madrid date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "10" ]; then
+            echo "seguir=no" >> $GITHUB_OUTPUT; echo "Son las $H en España: no toca"
+          else
+            echo "seguir=si" >> $GITHUB_OUTPUT
+          fi
+      - uses: actions/checkout@v4
+        if: steps.hora.outputs.seguir == 'si'
+      - uses: actions/setup-python@v5
+        if: steps.hora.outputs.seguir == 'si'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.hora.outputs.seguir == 'si'
+        run: pip install -r ../requirements.txt
+      - name: Acciones y ETF
+        if: steps.hora.outputs.seguir == 'si'
+        run: python escaner_movimiento.py
+      - name: Divisas
+        if: steps.hora.outputs.seguir == 'si'
+        run: python escaner_movimiento.py --divisas
+      - name: Guardar histórico (IV, COT y registro de señales)
+        if: steps.hora.outputs.seguir == 'si'
+        run: |
+          git config user.name "escaner-bot"
+          git config user.email "escaner-bot@users.noreply.github.com"
+          git add historial_iv.csv cot_divisas.csv registro_senales.csv
+          git diff --cached --quiet || (git commit -m "opciones: histórico" && git pull --rebase -q && git push)

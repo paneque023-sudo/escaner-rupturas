@@ -51,3 +51,18 @@ Para añadir o quitar activos, edita `activos.py`.
 - Las líneas las traza el programa: no siempre serán idénticas a las tuyas.
   Por eso cada aviso lleva la captura, para que des el visto bueno.
 - `estado.json` guarda los avisos ya enviados para no repetirlos.
+
+---
+
+# Escáner de opciones (carpeta `opciones/`)
+
+Antes funcionaba en el portátil con n8n Cloud; ahora va aquí, en GitHub, y manda directamente a Telegram.
+
+- **Cuándo:** de lunes a viernes a las 10:45 (hora de España). Llegan dos mensajes: acciones/ETF y divisas.
+- **Qué hace:** puntúa de 0 a 100 la probabilidad de movimiento fuerte a 1-3 meses (volatilidad comprimida,
+  IV barata, flujo inusual de opciones a 45-120 días, resultados próximos, short interest; en divisas, COT y carry).
+- **Histórico:** `historial_iv.csv` (para el IV Rank propio), `cot_divisas.csv` (copia del informe COT) y
+  `registro_senales.csv` (todas las puntuaciones de cada día, para comprobar más adelante si funcionan).
+- **Mantenimiento:** después de cada reunión de un banco central, actualizar `opciones/bancos_centrales.csv`
+  (tipo oficial y fecha de la próxima reunión). Si una fecha ya pasó, el mensaje de Telegram lo avisa.
+- **Lanzarlo a mano:** pestaña Actions → "Escaner de opciones" → Run workflow.
