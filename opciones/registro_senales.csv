@@ -63,3 +63,67 @@ fecha,mercado,ticker,puntuacion,precio,sesgo_flujo,motivos
 2026-12-02,divisas,USD/MXN,24.7,19.66804,carry favorece corto,Carry -2.38 pp a favor de corto USD/MXN | Reunión de Reserva Federal en 7 días
 2026-12-02,divisas,USD/CAD,22.2,1.42239,carry favorece largo,Reunión de Banco de Canadá en 7 días
 2026-12-02,divisas,GBP/USD,15.3,1.30225,sin sesgo claro,Reunión de Reserva Federal en 7 días
+2026-12-15,acciones,COIN,56.8,89.48,flujo alcista (calls),"IV (80%) por debajo de la RV (84%) | Flujo inusual 6 contratos, ~4.85 M$ de prima | Resultados en 58 días"
+2026-12-15,acciones,GOOGL,55.0,265.2,flujo alcista (calls),"IV (39%) por debajo de la RV (44%) | Flujo inusual 3 contratos, ~32.01 M$ de prima | Resultados en 50 días"
+2026-12-15,acciones,AAPL,54.9,329.16,flujo bajista o cobertura (puts),"Flujo inusual 2 contratos, ~7.45 M$ de prima | Resultados en 44 días"
+2026-12-15,acciones,META,53.9,668.57,flujo mixto,"IV (42%) por debajo de la RV (51%) | Flujo inusual 2 contratos, ~4.06 M$ de prima | Resultados en 43 días"
+2026-12-15,acciones,CVX,48.1,192.31,flujo bajista o cobertura (puts),"IV (26%) por debajo de la RV (29%) | Flujo inusual 2 contratos, ~1.41 M$ de prima | Resultados en 45 días"
+2026-12-15,acciones,MSFT,48.0,423.4,flujo alcista (calls),"Flujo inusual 4 contratos, ~64.61 M$ de prima | Resultados en 43 días"
+2026-12-15,acciones,MSTR,45.8,57.08,flujo bajista o cobertura (puts),"IV (101%) por debajo de la RV (105%) | Flujo inusual 4 contratos, ~0.92 M$ de prima | Resultados en 51 días"
+2026-12-15,acciones,TSLA,44.1,368.96,flujo alcista (calls),"IV (48%) por debajo de la RV (73%) | Flujo inusual 2 contratos, ~0.68 M$ de prima | Resultados en 43 días"
+2026-12-15,acciones,AMZN,40.5,253.53,flujo alcista (calls),"IV (37%) por debajo de la RV (38%) | Flujo inusual 1 contratos, ~0.21 M$ de prima | Resultados en 51 días"
+2026-12-15,acciones,RIVN,40.3,11.94,sin flujo relevante,IV (62%) por debajo de la RV (71%) | Resultados en 58 días | Short interest alto (15% del float)
+2026-12-15,acciones,SPY,40.0,692.8,flujo bajista o cobertura (puts),"IV (21%) por debajo de la RV (27%) | Flujo inusual 13 contratos, ~5.84 M$ de prima"
+2026-12-15,acciones,TLT,39.1,82.22,flujo bajista o cobertura (puts),"IV (11%) por debajo de la RV (12%) | Flujo inusual 5 contratos, ~4.23 M$ de prima"
+2026-12-15,acciones,INTC,38.7,52.19,sin flujo relevante,IV (72%) por debajo de la RV (94%) | Resultados en 44 días
+2026-12-15,acciones,IWM,38.2,258.31,flujo bajista o cobertura (puts),"IV (22%) por debajo de la RV (25%) | Flujo inusual 4 contratos, ~3.59 M$ de prima"
+2026-12-15,acciones,SOFI,37.2,12.09,flujo alcista (calls),"Flujo inusual 3 contratos, ~0.06 M$ de prima | Resultados en 45 días | Short interest alto (16% del float)"
+2026-12-15,acciones,DIA,37.0,479.03,flujo bajista o cobertura (puts),"IV (19%) por debajo de la RV (22%) | Flujo inusual 4 contratos, ~2.88 M$ de prima"
+2026-12-15,acciones,SMH,35.3,415.61,flujo bajista o cobertura (puts),"IV (51%) por debajo de la RV (85%) | Flujo inusual 3 contratos, ~2.12 M$ de prima"
+2026-12-15,acciones,GLD,34.1,339.16,flujo bajista o cobertura (puts),"IV (27%) por debajo de la RV (33%) | Flujo inusual 4 contratos, ~1.69 M$ de prima"
+2026-12-15,acciones,USO,33.9,127.18,sin flujo relevante,IV (36%) por debajo de la RV (40%)
+2026-12-15,acciones,AMD,33.8,416.39,flujo bajista o cobertura (puts),"IV (71%) por debajo de la RV (99%) | Flujo inusual 1 contratos, ~0.10 M$ de prima | Resultados en 49 días"
+2026-12-15,acciones,SMCI,32.7,21.14,sin flujo relevante,IV (82%) por debajo de la RV (87%) | Resultados en 49 días
+2026-12-15,acciones,NVDA,31.7,121.22,flujo bajista o cobertura (puts),"IV (60%) por debajo de la RV (126%) | Flujo inusual 6 contratos, ~1.09 M$ de prima"
+2026-12-15,acciones,UBER,31.1,58.4,flujo bajista o cobertura (puts),"Flujo inusual 2 contratos, ~0.96 M$ de prima | Resultados en 50 días"
+2026-12-15,acciones,SLV,31.0,38.76,flujo bajista o cobertura (puts),"IV (49%) por debajo de la RV (63%) | Flujo inusual 7 contratos, ~0.34 M$ de prima"
+2026-12-15,acciones,XOM,30.4,147.84,sin flujo relevante,Resultados en 45 días
+2026-12-15,acciones,RBLX,30.2,71.66,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.19 M$ de prima | Resultados en 51 días"
+2026-12-15,acciones,DIS,30.0,130.9,sin flujo relevante,IV (25%) por debajo de la RV (26%) | Resultados en 48 días
+2026-12-15,acciones,PYPL,30.0,53.78,sin flujo relevante,IV (34%) por debajo de la RV (36%) | Resultados en 49 días
+2026-12-15,acciones,SHOP,30.0,169.55,sin flujo relevante,IV (56%) por debajo de la RV (71%) | Resultados en 57 días
+2026-12-15,acciones,PLTR,30.0,180.67,sin flujo relevante,IV (53%) por debajo de la RV (63%) | Resultados en 48 días
+2026-12-15,acciones,XBI,29.9,155.69,flujo alcista (calls),"IV (36%) por debajo de la RV (36%) | Flujo inusual 1 contratos, ~0.77 M$ de prima"
+2026-12-15,acciones,QQQ,28.0,632.38,flujo alcista (calls),"IV (28%) por debajo de la RV (41%) | Flujo inusual 3 contratos, ~0.55 M$ de prima"
+2026-12-15,acciones,AVGO,27.4,354.33,flujo bajista o cobertura (puts),"IV (51%) por debajo de la RV (75%) | Flujo inusual 1 contratos, ~0.49 M$ de prima"
+2026-12-15,acciones,XLK,25.5,153.45,flujo bajista o cobertura (puts),"IV (38%) por debajo de la RV (53%) | Flujo inusual 2 contratos, ~0.35 M$ de prima"
+2026-12-15,acciones,BA,23.0,150.26,sin flujo relevante,Resultados en 42 días
+2026-12-15,acciones,NFLX,19.7,58.22,sin flujo relevante,Resultados en 37 días
+2026-12-15,acciones,MRNA,17.0,222.24,sin flujo relevante,Resultados en 59 días
+2026-12-15,acciones,XLE,15.0,57.13,flujo bajista o cobertura (puts),"Flujo inusual 3 contratos, ~0.18 M$ de prima"
+2026-12-15,acciones,XLV,15.0,176.01,sin flujo relevante,IV (22%) por debajo de la RV (22%)
+2026-12-15,acciones,ARKK,15.0,69.81,sin flujo relevante,IV (45%) por debajo de la RV (52%)
+2026-12-15,acciones,EWZ,15.0,28.73,sin flujo relevante,IV (3%) por debajo de la RV (47%)
+2026-12-15,acciones,JPM,15.0,289.67,sin flujo relevante,Resultados en 30 días
+2026-12-15,acciones,BAC,15.0,43.88,sin flujo relevante,Resultados en 31 días
+2026-12-15,acciones,SNOW,15.0,280.73,sin flujo relevante,IV (56%) por debajo de la RV (63%)
+2026-12-15,acciones,CRWD,15.0,234.36,sin flujo relevante,IV (62%) por debajo de la RV (89%)
+2026-12-15,acciones,KRE,12.1,60.71,flujo alcista (calls),"Flujo inusual 2 contratos, ~0.46 M$ de prima"
+2026-12-15,acciones,FXI,10.6,30.36,sin flujo relevante,-
+2026-12-15,acciones,CPER,8.0,31.58,sin flujo relevante,-
+2026-12-15,acciones,XLF,6.9,52.88,flujo bajista o cobertura (puts),"Flujo inusual 2 contratos, ~0.18 M$ de prima"
+2026-12-15,acciones,UNG,0.0,10.9,sin flujo relevante,-
+2026-12-15,divisas,EUR/GBP,65.4,0.83777,carry favorece corto; riesgo de giro alcista si se deshace,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry muy concurrido: riesgo de que se deshaga de golpe | Reunión de BCE (facilidad de depósito) en 2 días
+2026-12-15,divisas,EUR/JPY,58.2,174.224,carry favorece largo; posible giro alcista del par por posicionamiento,Volatilidad comprimida (percentil 18 del año) | Especuladores muy cortos en EUR (percentil 6 en 3 años) | Reunión de BCE (facilidad de depósito) en 2 días
+2026-12-15,divisas,EUR/USD,51.6,1.07701,carry favorece corto; riesgo de giro alcista si se deshace,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry muy concurrido: riesgo de que se deshaga de golpe | Reunión de BCE (facilidad de depósito) en 2 días
+2026-12-15,divisas,NZD/JPY,45.8,86.787,carry favorece largo,Reunión de Banco de Japón en 3 días
+2026-12-15,divisas,GBP/JPY,44.5,207.948,carry favorece largo,Volatilidad comprimida (percentil 18 del año) | Carry +2.75 pp a favor de largo GBP/JPY | Reunión de Banco de Inglaterra en 2 días
+2026-12-15,divisas,AUD/JPY,40.6,104.24,carry favorece largo; posible giro alcista del par por posicionamiento,Especuladores muy cortos en AUD (percentil 9 en 3 años) | Carry +3.60 pp a favor de largo AUD/JPY | Reunión de Banco de Japón en 3 días
+2026-12-15,divisas,EUR/CHF,38.8,0.9341,carry favorece largo; posible giro alcista del par por posicionamiento,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry +2.50 pp a favor de largo EUR/CHF | Reunión de BCE (facilidad de depósito) en 2 días
+2026-12-15,divisas,USD/JPY,34.1,161.80701,carry favorece largo,Carry +2.88 pp a favor de largo USD/JPY | Reunión de Banco de Japón en 3 días
+2026-12-15,divisas,NZD/USD,31.2,0.53648,carry favorece corto,Reunión de Reserva Federal en 43 días
+2026-12-15,divisas,AUD/USD,30.6,0.64433,posible giro alcista del par por posicionamiento,Especuladores muy cortos en AUD (percentil 9 en 3 años) | Reunión de Reserva Federal en 43 días
+2026-12-15,divisas,USD/MXN,27.8,19.902,carry favorece corto,Carry -2.12 pp a favor de corto USD/MXN | Reunión de Banxico en 2 días
+2026-12-15,divisas,USD/CHF,27.5,0.86757,carry favorece largo,Carry +4.12 pp a favor de largo USD/CHF | Reunión de Reserva Federal en 43 días
+2026-12-15,divisas,GBP/USD,19.8,1.28518,sin sesgo claro,Reunión de Banco de Inglaterra en 2 días
+2026-12-15,divisas,USD/CAD,18.5,1.44085,carry favorece largo,Reunión de Banco de Canadá en 43 días
