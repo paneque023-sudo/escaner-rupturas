@@ -314,6 +314,46 @@ def hora_local(ts):
     return pd.Timestamp(ts).tz_convert(ZONA).strftime("%d/%m %H:%M")
 
 
+# ---------------------------------------------------------------- cruce con el escáner de opciones
+REGISTRO_OPCIONES = os.path.join(CARPETA, "opciones", "registro_senales.csv")
+EQUIVALENTE_OPCIONES = {   # índices y futuros -> ETF con opciones que mide el escáner de opciones
+    "^GSPC": "SPY", "^NDX": "QQQ", "^DJI": "DIA", "^RUT": "IWM",
+    "GC=F": "GLD", "SI=F": "SLV", "CL=F": "USO", "BZ=F": "USO", "NG=F": "UNG", "HG=F": "CPER",
+}
+
+
+def cruce_opciones(simbolo, direccion, cierre):
+    """Línea extra si el escáner de opciones (últimos 4 días) dice algo de este activo."""
+    try:
+        reg = pd.read_csv(REGISTRO_OPCIONES)
+    except Exception:
+        return None
+    clave = EQUIVALENTE_OPCIONES.get(simbolo, activos.DIVISAS.get(simbolo, simbolo))
+    reg = reg[reg["ticker"] == clave]
+    if reg.empty:
+        return None
+    f = reg.sort_values("fecha").iloc[-1]
+    if (pd.Timestamp.now() - pd.Timestamp(f["fecha"])).days > 4:
+        return None
+    sesgo = str(f.get("sesgo_flujo", "")).lower()
+    alc, baj = "alcista" in sesgo, ("bajista" in sesgo or "cobertura" in sesgo)
+    zona = f.get("zona_flujo")
+    if pd.notna(zona) and not (alc or baj) and pd.notna(f.get("precio")):
+        alc, baj = zona > f["precio"], zona < f["precio"]
+    if "/" in str(clave):
+        veredicto = "contexto (posicionamiento y carry, no flujo de opciones)"
+    elif alc == baj:
+        veredicto = "neutral"
+    elif (direccion == "venta") == baj:
+        veredicto = "✅ A FAVOR"
+    else:
+        veredicto = "⚠️ EN CONTRA"
+    extra = f" · dinero nuevo en {zona:g}" if pd.notna(zona) else ""
+    nombre = f" ({clave})" if clave != simbolo else ""
+    return (f"🔗 Opciones{nombre}, {pd.Timestamp(f['fecha']).strftime('%d/%m')}: "
+            f"{f.get('sesgo_flujo', '—')}{extra} → {veredicto}")
+
+
 def mensaje(simbolo, nombre, df, s):
     venta = s["dir"] == "venta"
     t0 = df.index[s["t"]]
@@ -331,6 +371,9 @@ def mensaje(simbolo, nombre, df, s):
     ]
     if s["rb"]:
         lineas.append(f"Beneficio/riesgo hasta objetivo: {s['rb']:.1f} a 1".replace(".", ","))
+    cruce = cruce_opciones(simbolo, s["dir"], s["cierre"])
+    if cruce:
+        lineas.append(cruce)
     lineas.append("Revisa el gráfico: la entrada la decides tú.")
     return "\n".join(lineas)
 

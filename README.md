@@ -66,3 +66,10 @@ Antes funcionaba en el portátil con n8n Cloud; ahora va aquí, en GitHub, y man
 - **Mantenimiento:** después de cada reunión de un banco central, actualizar `opciones/bancos_centrales.csv`
   (tipo oficial y fecha de la próxima reunión). Si una fecha ya pasó, el mensaje de Telegram lo avisa.
 - **Lanzarlo a mano:** pestaña Actions → "Escaner de opciones" → Run workflow.
+
+## Cruce rupturas + opciones
+
+Cada aviso de rupturas mira el último resultado del escáner de opciones para ese activo (o su ETF: S&P 500 → SPY,
+Nasdaq → QQQ, oro → GLD…) y añade una línea 🔗: **A FAVOR** si el dinero de opciones apunta en la misma dirección,
+**EN CONTRA** si apunta al revés, o neutral. En divisas solo da contexto (posicionamiento y carry).
+El escáner de opciones incluye el Nasdaq 100 (`opciones/universo.txt`) para que coincidan más activos.

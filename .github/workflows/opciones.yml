@@ -44,7 +44,7 @@ jobs:
         run: pip install -r ../requirements.txt
       - name: Acciones y ETF
         if: steps.hora.outputs.seguir == 'si'
-        run: python escaner_movimiento.py
+        run: python escaner_movimiento.py --universo universo.txt
       - name: Divisas
         if: steps.hora.outputs.seguir == 'si'
         run: python escaner_movimiento.py --divisas
