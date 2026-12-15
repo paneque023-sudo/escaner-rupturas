@@ -41,7 +41,7 @@ TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de est
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
 MAX_ROTURA = {"1d": 20, "4h": 40}   # la directriz tuvo que romperse hace como mucho N velas
 MARCO = "1d"            # marco temporal en uso: "1d" (diario) o "4h"
-HISTORIAL = "2y"        # historial diario que se descarga
+HISTORIAL = "5y"        # historial diario que se descarga (5 años para tener semanal y media 200)
 VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
 SEPARACION_MIN = 10     # velas mínimas entre los dos puntos de la directriz
@@ -165,7 +165,7 @@ def niveles(precios, tol, minimo=None):
     p = sorted(precios)
     grupos, actual = [], [p[0]]
     for x in p[1:]:
-        if x - actual[-1] <= tol:
+        if x - actual[0] <= 2 * tol:          # una zona no puede medir más de ~1 ATR
             actual.append(x)
         else:
             grupos.append(actual)
@@ -202,7 +202,7 @@ def directriz_alcista(low, close, mins, t, atr):
     return None
 
 
-def senal_venta(o, h, l, c, atr, t, comprobar_previas=True):
+def senal_venta(o, h, l, c, atr, t, comprobar_previas=True, filtrar=True):
     """¿La vela t da señal de VENTA? Devuelve un dict o None."""
     if t < 30:
         return None
@@ -262,14 +262,8 @@ def senal_venta(o, h, l, c, atr, t, comprobar_previas=True):
     parcial = max(cerca) if cerca else None
 
     rb = (c[t] - objetivo) / riesgo if objetivo is not None and riesgo > 0 else None
-    if rb is not None and rb < RB_MIN:
+    if filtrar and rb is not None and rb < RB_MIN:
         return None
-    # no repetir el MISMO nivel con la misma directriz (sí avisar si rompe el siguiente soporte)
-    if comprobar_previas and rotura is not None:
-        for k in range(max(rotura, 30), t):
-            previa = senal_venta(o, h, l, c, atr, k, comprobar_previas=False)
-            if previa and previa["linea_pts"][:3] == (i1, p1, i2) and abs(previa["nivel"] - soporte) < atr[t]:
-                return None
     return {
         "dir": "venta", "t": t, "cierre": c[t], "nivel": soporte, "toques": toques,
         "linea": linea_t, "linea_pts": (i1, p1, i2, p2, pend), "rotura_linea": rotura,
@@ -278,16 +272,126 @@ def senal_venta(o, h, l, c, atr, t, comprobar_previas=True):
     }
 
 
-def senal(df, t, direccion):
-    """Señal de venta tal cual; la de compra es la misma regla con el gráfico invertido."""
+NOMBRE_MARCO = {"4h": "4h", "1d": "diario", "1w": "semanal"}
+
+
+def _arrays(df, sgn):
+    """Arrays de precios; con sgn=-1 el gráfico se invierte (máximos <-> mínimos)."""
+    if sgn == 1:
+        return df["Open"].values, df["High"].values, df["Low"].values, df["Close"].values
+    return -df["Open"].values, -df["Low"].values, -df["High"].values, -df["Close"].values
+
+
+def directriz_vigente(low, close, mins, T, atr):
+    """Directriz (de mínimos válidos) que el precio sigue respetando: valor actual o None."""
+    for b in range(len(mins) - 1, 0, -1):
+        i2 = mins[b]
+        for a in range(b - 1, -1, -1):
+            i1 = mins[a]
+            if low[i1] >= low[i2] or i2 - i1 < SEPARACION_MIN:
+                continue
+            pend = (low[i2] - low[i1]) / (i2 - i1)
+            if pend < PENDIENTE_MIN_ATR * atr[i2]:
+                continue
+            linea = low[i1] + pend * (np.arange(i1, T + 1) - i1)
+            if (close[i1:T + 1] < linea).any():
+                continue
+            return float(linea[-1])
+    return None
+
+
+def objetivos_rosas(df, t, direccion, superior, stop, marco_sup):
+    """Niveles de salida (los rosas de Hugo): media 200 del gráfico de la señal y del superior,
+    soportes/resistencias y directriz vigente del gráfico superior. Devuelve [(precio, etiqueta)]
+    del más cercano al más lejano, en la dirección de la operación."""
+    sgn = 1 if direccion == "venta" else -1
+    cierre = sgn * df["Close"].values[t]
+    atr_t = calc_atr(df).values[t]
+    cand = []
+    m200 = df["Close"].rolling(200).mean().values[t]
+    if m200 == m200:
+        cand.append((sgn * m200, f"media 200 ({NOMBRE_MARCO[MARCO]})"))
+    if superior is not None and len(superior) > 30:
+        sup = superior[superior.index <= df.index[t]]
+        if len(sup) > 30:
+            n = NOMBRE_MARCO[marco_sup]
+            m200s = sup["Close"].rolling(200).mean().values[-1]
+            if m200s == m200s:
+                cand.append((sgn * m200s, f"media 200 ({n})"))
+            o, h, l, c = _arrays(sup, sgn)
+            atr = calc_atr(sup).values
+            T = len(sup) - 1
+            mt, mx = pivotes(l, h, T - 1)
+            mv, mr = estructura(c, h, l, mt, mx, T + 1)
+            tol = TOL_NIVEL_ATR * atr[T]
+            for nv, _ in niveles([l[i] for i in mv] + [h[i] for i in mr], tol, minimo=1) \
+                    + zonas_congestion(c, T + 1, atr[T]):
+                cand.append((nv, f"{'soporte' if sgn == 1 else 'resistencia'} {n}"))
+            d = directriz_vigente(l, c, mv, T, atr)
+            if d is not None:
+                cand.append((d, f"directriz {n}"))
+    # solo los que quedan por delante, del más cercano al más lejano, juntando los casi iguales
+    cand = sorted([x for x in cand if x[0] < cierre - 0.5 * atr_t], key=lambda x: -x[0])
+    unidos = []
+    for p, e in cand:
+        if unidos and abs(unidos[-1][0] - p) <= 0.004 * abs(p):
+            if e not in unidos[-1][1]:
+                unidos[-1] = (unidos[-1][0], unidos[-1][1] + " + " + e)
+        else:
+            unidos.append((p, e))
+    return [(sgn * p, e) for p, e in unidos]
+
+
+def senal(df, t, direccion, superior=None, marco_sup=None, comprobar_previas=True):
+    """Señal de venta tal cual; la de compra es la misma regla con el gráfico invertido.
+    Con `superior` (velas del marco mayor), los objetivos salen de los niveles rosas.
+    No repite el mismo nivel si ya dio señal (válida) hace poco; sí avisa si rompe el siguiente."""
+    s = _senal_completa(df, t, direccion, superior, marco_sup)
+    if not s or not comprobar_previas:
+        return s
+    atr_t = calc_atr(df).values[t]
+    sgn = 1 if direccion == "venta" else -1
+    cierres = sgn * df["Close"].values
+    for k in range(max(t - MAX_ROTURA[MARCO], 40), t):
+        previa = _senal_completa(df, k, direccion, superior, marco_sup)
+        # mismo nivel y el precio no ha vuelto claramente (1 ATR) al otro lado desde entonces -> repetida
+        if previa and abs(previa["nivel"] - s["nivel"]) < atr_t \
+                and cierres[k + 1:t].max(initial=-np.inf) <= sgn * s["nivel"] + atr_t:
+            return None
+    return s
+
+
+def _senal_completa(df, t, direccion, superior=None, marco_sup=None):
+    s = _senal_base(df, t, direccion, filtrar=superior is None)
+    if not s or superior is None:
+        return s
+    sgn = 1 if direccion == "venta" else -1
+    objs = objetivos_rosas(df, t, direccion, superior, s["stop"], marco_sup)
+    riesgo = sgn * (s["stop"] - s["cierre"])
+    s["objetivos"], s["objetivo"], s["rb"], s["parcial"] = objs[:3], None, None, None
+    if objs:
+        s["parcial"] = objs[0][0]
+        for p, e in objs:
+            rb = sgn * (s["cierre"] - p) / riesgo if riesgo > 0 else None
+            if rb is not None and rb >= RB_MIN:
+                s["objetivo"], s["rb"] = p, rb
+                if (p, e) not in s["objetivos"]:
+                    s["objetivos"].append((p, e))
+                break
+        if s["objetivo"] is None:
+            return None          # ningún nivel rosa paga 1,5 veces el riesgo
+    return s
+
+
+def _senal_base(df, t, direccion, filtrar=True):
     atr = calc_atr(df).values
     if direccion == "venta":
         s = senal_venta(df["Open"].values, df["High"].values, df["Low"].values,
-                        df["Close"].values, atr, t)
+                        df["Close"].values, atr, t, filtrar=filtrar)
         return s
     # espejo: los máximos pasan a ser mínimos
     s = senal_venta(-df["Open"].values, -df["Low"].values, -df["High"].values,
-                    -df["Close"].values, atr, t)
+                    -df["Close"].values, atr, t, filtrar=filtrar)
     if not s:
         return None
     for k in ("cierre", "nivel", "linea", "stop", "parcial", "objetivo"):
@@ -365,12 +469,20 @@ def mensaje(simbolo, nombre, df, s):
         f"Rompe {'soporte' if venta else 'resistencia'} {num(s['nivel'])} ({s['toques']} toques) "
         f"y directriz {'alcista' if venta else 'bajista'} ({num(s['linea'])})",
         f"Stop orientativo: {num(s['stop'])} ({s['tipo_stop']})",
-        f"Parcial: {num(s['parcial'])}",
-        f"Objetivo: {num(s['objetivo'])}"
-        + ("" if s["objetivo"] is not None else " (sin nivel claro; mira el semanal)"),
     ]
-    if s["rb"]:
-        lineas.append(f"Beneficio/riesgo hasta objetivo: {s['rb']:.1f} a 1".replace(".", ","))
+    if s.get("objetivos"):
+        lineas.append("Objetivos 🩷 (del más cercano al más lejano):")
+        for i, (p, e) in enumerate(s["objetivos"], 1):
+            marca = ""
+            if s["objetivo"] is not None and p == s["objetivo"]:
+                marca = f"  ← {s['rb']:.1f} a 1".replace(".", ",")
+            lineas.append(f"  {i}) {num(p)} · {e}{marca}")
+    else:
+        lineas += [f"Parcial: {num(s['parcial'])}",
+                   f"Objetivo: {num(s['objetivo'])}"
+                   + ("" if s["objetivo"] is not None else " (sin nivel claro; mira el semanal)")]
+        if s["rb"]:
+            lineas.append(f"Beneficio/riesgo hasta objetivo: {s['rb']:.1f} a 1".replace(".", ","))
     cruce = cruce_opciones(simbolo, s["dir"], s["cierre"])
     if cruce:
         lineas.append(cruce)
@@ -403,10 +515,14 @@ def grafico(simbolo, nombre, df, s, ruta):
     ax.axhline(s["nivel"], color="#e91e63", linewidth=1.4,
                label=("Soporte roto " if s["dir"] == "venta" else "Resistencia rota ") + num(s["nivel"]))
     ax.axhline(s["stop"], color="#ff9800", linestyle="--", linewidth=1, label="Stop " + num(s["stop"]))
-    if s["parcial"] is not None:
+    if s.get("objetivos"):
+        for i, (p, e) in enumerate(s["objetivos"], 1):
+            ax.axhline(p, color="#ff80ab", linestyle="--", linewidth=1.1,
+                       label=f"Obj. {i}: {num(p)} ({e})")
+    elif s["parcial"] is not None:
         ax.axhline(s["parcial"], color="#ffeb3b", linestyle=":", linewidth=1,
                    label="Parcial " + num(s["parcial"]))
-    if s["objetivo"] is not None:
+    if s["objetivo"] is not None and not s.get("objetivos"):
         ax.axhline(s["objetivo"], color="#e91e63", linestyle="--", linewidth=1.2,
                    label="Objetivo " + num(s["objetivo"]))
     flecha = "v" if s["dir"] == "venta" else "^"
@@ -482,9 +598,20 @@ def leer_csv(ruta):
 
 
 # ---------------------------------------------------------------- modos
+def marco_superior(sim, dato_senal, diarios=None):
+    """Velas del marco mayor: diario para señales de 4h, semanal para señales diarias."""
+    if MARCO == "4h":
+        d = (diarios or {}).get(sim)
+        return (velas_diarias(d), "1d") if d is not None else (None, None)
+    dd = velas_diarias(dato_senal)
+    sem = dd.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last"}).dropna()
+    return sem.iloc[:-1] if len(sem) else sem, "1w"      # sin la semana en curso
+
+
 def escanear():
     todos = activos.todos()
     datos = descargar(list(todos))
+    diarios = descargar(list(datos), "1d") if MARCO == "4h" else None
     print(f"Datos descargados: {len(datos)}/{len(todos)} activos")
     estado = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
     os.makedirs(SALIDA, exist_ok=True)
@@ -498,9 +625,10 @@ def escanear():
             df = velas(d1h, sim)
             if len(df) < 40:
                 continue
+            sup, msup = marco_superior(sim, d1h, diarios)
             for t in range(len(df) - VELAS_A_REVISAR, len(df)):
                 for direccion in ("venta", "compra"):
-                    s = senal(df, t, direccion)
+                    s = senal(df, t, direccion, sup, msup)
                     if not s:
                         continue
                     clave = f"{sim}|{direccion}" + ("" if MARCO == "1d" else "|4h")
@@ -534,14 +662,15 @@ def escanear():
     print(f"Avisos enviados: {avisos}")
 
 
-def historico(sim, d1h, nombre=None, enviar=False):
+def historico(sim, d1h, nombre=None, enviar=False, diario=None):
     nombre = nombre or activos.todos().get(sim, sim)
     df = velas(d1h, sim)
+    sup, msup = marco_superior(sim, d1h, {sim: diario} if diario is not None else None)
     os.makedirs(SALIDA, exist_ok=True)
     encontradas = []
     for t in range(40, len(df)):
         for direccion in ("venta", "compra"):
-            s = senal(df, t, direccion)
+            s = senal(df, t, direccion, sup, msup)
             if s:
                 encontradas.append(s)
                 ruta = os.path.join(SALIDA, f"{sim}_{direccion}_{t}.png".replace("^", ""))
@@ -566,6 +695,7 @@ if __name__ == "__main__":
         d = leer_csv(a.csv) if a.csv else descargar([a.historico]).get(a.historico)
         if d is None:
             sys.exit("No hay datos para " + a.historico)
-        historico(a.historico, d, enviar=a.telegram)
+        diario = descargar([a.historico], "1d").get(a.historico) if (MARCO == "4h" and not a.csv) else None
+        historico(a.historico, d, enviar=a.telegram, diario=diario)
     else:
         escanear()
