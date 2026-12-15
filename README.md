@@ -1,10 +1,10 @@
 # Escáner de rupturas (Hugo)
 
 Vigila unos 160 activos (índices, materias primas, Nasdaq 100, divisas y 20 criptos)
-en velas de 4 horas y avisa por Telegram cuando se cumple la regla:
+en velas DIARIAS y cada mañana a las 8:00 (hora de España) manda por Telegram un resumen con las señales del día anterior:
 
-- **VENTA:** una vela de 4 h **cierra** por debajo de la directriz alcista **y** por debajo de un soporte.
-- **COMPRA:** una vela de 4 h **cierra** por encima de la directriz bajista **y** por encima de una resistencia.
+- **VENTA:** una vela diaria **cierra** por debajo de la directriz alcista **y** por debajo de un soporte.
+- **COMPRA:** una vela diaria **cierra** por encima de la directriz bajista **y** por encima de una resistencia.
 
 Cada aviso trae el cierre, el nivel roto, un stop orientativo (encima o debajo del último
 retesteo), el parcial, el objetivo, el beneficio/riesgo y una captura con las líneas.
@@ -24,7 +24,7 @@ retesteo), el parcial, el objetivo, el beneficio/riesgo y una captura con las l�
 4. **Prueba.** Pestaña Actions → "Escaner de rupturas" → Run workflow. En el campo
    *historico* escribe `^GSPC` y te llegarán al Telegram las señales que habría dado
    el S&P 500 en los últimos meses, para compararlas con tus gráficos.
-5. Desde ahí funciona solo cada hora.
+5. Desde ahí funciona solo: cada día hacia las 8:00 te llega el resumen (aunque no haya señales, para que sepas que ha funcionado).
 
 ## Ajustes (en `escaner.py`, arriba del todo)
 
@@ -41,7 +41,8 @@ Para añadir o quitar activos, edita `activos.py`.
 
 ## Notas
 
-- Los datos vienen de Yahoo Finance (gratis, con unos minutos de retraso).
+- Los datos vienen de Yahoo Finance (gratis).
+- Directriz válida: dos mínimos (o máximos) reales; cada uno cuenta solo si después el precio rompió el máximo (o mínimo) anterior.
 - Las líneas las traza el programa: no siempre serán idénticas a las tuyas.
   Por eso cada aviso lleva la captura, para que des el visto bueno.
 - `estado.json` guarda los avisos ya enviados para no repetirlos.

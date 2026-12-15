@@ -2,7 +2,7 @@
 Escáner de rupturas de Hugo
 ===========================
 
-Regla (velas de 4 horas, solo velas YA cerradas):
+Regla (velas DIARIAS, solo velas YA cerradas; resumen cada mañana a las 8):
 
   VENTA  -> la vela cierra por debajo de la directriz alcista
             Y por debajo de un soporte (nivel con 2 o más toques).
@@ -36,8 +36,8 @@ K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
-MAX_VELAS_DESDE_ROTURA = 120  # la directriz tuvo que romperse hace como mucho N velas
-DIAS_DATOS = 200        # historial que se descarga (datos de 1 h)
+MAX_VELAS_DESDE_ROTURA = 60   # la directriz tuvo que romperse hace como mucho N velas
+HISTORIAL = "2y"        # historial diario que se descarga
 VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
 SEPARACION_MIN = 10     # velas mínimas entre los dos puntos de la directriz
@@ -51,6 +51,18 @@ SALIDA = os.path.join(CARPETA, "salida")
 
 
 # ---------------------------------------------------------------- velas
+def velas_diarias(d, ahora=None):
+    """Velas diarias sin la de hoy (que aún no ha cerrado)."""
+    ahora = ahora or pd.Timestamp.now(tz="UTC")
+    df = d.dropna(subset=["Open", "High", "Low", "Close"]).copy()
+    if df.empty:
+        return df
+    if df.index.tz is None:
+        df.index = df.index.tz_localize("UTC")
+    fechas = df.index.tz_convert("UTC").date
+    return df[fechas < ahora.date()]
+
+
 def velas_4h(df1h, simbolo, ahora=None):
     """Convierte velas de 1 h en velas de 4 h y quita la que aún no ha cerrado."""
     ahora = ahora or pd.Timestamp.now(tz="UTC")
@@ -270,14 +282,14 @@ def mensaje(simbolo, nombre, df, s):
     t0 = df.index[s["t"]]
     lineas = [
         f"{'🔴 VENTA' if venta else '🟢 COMPRA'} — <b>{nombre}</b> ({simbolo})",
-        f"Vela 4h cerrada (inicio {hora_local(t0)}, hora España)",
+        f"Vela diaria del {pd.Timestamp(t0).strftime('%d/%m/%Y')}",
         f"Cierre: <b>{num(s['cierre'])}</b>",
         f"Rompe {'soporte' if venta else 'resistencia'} {num(s['nivel'])} ({s['toques']} toques) "
         f"y directriz {'alcista' if venta else 'bajista'} ({num(s['linea'])})",
         f"Stop orientativo: {num(s['stop'])} ({s['tipo_stop']})",
         f"Parcial: {num(s['parcial'])}",
         f"Objetivo: {num(s['objetivo'])}"
-        + ("" if s["objetivo"] is not None else " (sin nivel claro en 4h; mira el diario)"),
+        + ("" if s["objetivo"] is not None else " (sin nivel claro; mira el semanal)"),
     ]
     if s["rb"]:
         lineas.append(f"Beneficio/riesgo hasta objetivo: {s['rb']:.1f} a 1".replace(".", ","))
@@ -329,7 +341,7 @@ def grafico(simbolo, nombre, df, s, ruta):
     for sp in ax.spines.values():
         sp.set_color("#2a2e39")
     ax.grid(color="#2a2e39", linewidth=0.5)
-    ax.set_title(f"{nombre} · 4h · {'VENTA' if s['dir'] == 'venta' else 'COMPRA'}",
+    ax.set_title(f"{nombre} · Diario · {'VENTA' if s['dir'] == 'venta' else 'COMPRA'}",
                  color="white", fontsize=11, loc="left")
     ax.legend(loc="upper left", fontsize=7, facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="white")
     fig.tight_layout()
@@ -361,13 +373,13 @@ def descargar(simbolos):
     datos = {}
     for i in range(0, len(simbolos), 40):
         lote = simbolos[i:i + 40]
-        df = yf.download(lote, period=f"{DIAS_DATOS}d", interval="1h", group_by="ticker",
+        df = yf.download(lote, period=HISTORIAL, interval="1d", group_by="ticker",
                          auto_adjust=False, threads=True, progress=False)
         for s in lote:
             try:
                 d = df[s] if isinstance(df.columns, pd.MultiIndex) else df
                 d = d.dropna(how="all")
-                if len(d) > 100:
+                if len(d) > 60:
                     datos[s] = d
             except KeyError:
                 pass
@@ -388,10 +400,14 @@ def escanear():
     print(f"Datos descargados: {len(datos)}/{len(todos)} activos")
     estado = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
     os.makedirs(SALIDA, exist_ok=True)
-    avisos = 0
+    hoy = pd.Timestamp.now(tz=ZONA).strftime("%Y-%m-%d")
+    if estado.get("_ultimo_resumen") == hoy and not os.environ.get("FORZAR"):
+        print("El resumen de hoy ya se envió")
+        return
+    pendientes = []
     for sim, d1h in datos.items():
         try:
-            df = velas_4h(d1h, sim)
+            df = velas_diarias(d1h)
             if len(df) < 40:
                 continue
             for t in range(len(df) - VELAS_A_REVISAR, len(df)):
@@ -406,10 +422,19 @@ def escanear():
                     estado[clave] = marca
                     nombre = todos[sim]
                     foto = grafico(sim, nombre, df, s, os.path.join(SALIDA, f"{sim}_{direccion}.png".replace("^", "")))
-                    telegram(mensaje(sim, nombre, df, s), foto)
-                    avisos += 1
+                    pendientes.append((mensaje(sim, nombre, df, s), foto))
         except Exception as e:      # un activo raro no debe parar el resto
             print(f"{sim}: error {e}")
+    fecha = pd.Timestamp.now(tz=ZONA).strftime("%d/%m/%Y")
+    if pendientes:
+        telegram(f"☀️ <b>Buenos días. Escáner del {fecha}</b>\n{len(pendientes)} señal(es) en gráfico diario "
+                 f"({len(datos)} activos revisados):")
+        for texto, foto in pendientes:
+            telegram(texto, foto)
+    else:
+        telegram(f"☀️ Escáner del {fecha}: hoy no hay señales ({len(datos)} activos revisados).")
+    estado["_ultimo_resumen"] = hoy
+    avisos = len(pendientes)
     if os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
         json.dump(estado, open(ESTADO, "w"), indent=1, sort_keys=True)
     else:
@@ -419,7 +444,7 @@ def escanear():
 
 def historico(sim, d1h, nombre=None, enviar=False):
     nombre = nombre or activos.todos().get(sim, sim)
-    df = velas_4h(d1h, sim)
+    df = velas_diarias(d1h)
     os.makedirs(SALIDA, exist_ok=True)
     encontradas = []
     for t in range(40, len(df)):
@@ -433,14 +458,14 @@ def historico(sim, d1h, nombre=None, enviar=False):
                 print(texto.replace("<b>", "").replace("</b>", "") + f"\n  gráfico: {ruta}\n")
                 if enviar:
                     telegram(texto, ruta)
-    print(f"{len(encontradas)} señales en {len(df)} velas de 4h")
+    print(f"{len(encontradas)} señales en {len(df)} velas diarias")
     return df, encontradas
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--historico", help="símbolo para ver sus señales pasadas")
-    ap.add_argument("--csv", help="datos de 1h desde un CSV (Open,High,Low,Close)")
+    ap.add_argument("--csv", help="datos diarios desde un CSV (Open,High,Low,Close)")
     ap.add_argument("--telegram", action="store_true", help="en modo histórico, mandar también a Telegram")
     a = ap.parse_args()
     if a.historico:
