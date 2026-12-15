@@ -33,8 +33,9 @@ import activos
 
 # ---------------------------------------------------------------- ajustes
 K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
-K_ZONA = 2              # giros pequeños que se usan para detectar zonas de consolidación
-TOQUES_ZONA = 3         # toques mínimos para que una zona cuente
+VENTANA_ZONA = 60       # velas que se miran para encontrar zonas de congestión
+TOQUES_SENAL = 3        # el nivel roto tiene que ser una zona clara (3+ toques o velas)
+MIN_VELAS_ZONA = 6      # cierres mínimos en una franja (medio ATR) para que sea zona
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
@@ -138,6 +139,25 @@ def estructura(c, h, l, mins, maxs, t):
     return validos, rotos
 
 
+def zonas_congestion(c, t, atr_t):
+    """Zonas donde el precio pasó muchas velas (como las que marca Hugo a mano):
+    picos del histograma de cierres de las últimas VENTANA_ZONA velas."""
+    w = c[max(0, t - VENTANA_ZONA):t]
+    if len(w) < 20:
+        return []
+    ancho = 0.5 * atr_t
+    bordes = np.arange(w.min(), w.max() + ancho * 2, ancho)
+    n, ed = np.histogram(w, bordes)
+    centros = ed[:-1] + ancho / 2
+    zonas = []
+    for k in range(len(n)):
+        izq = n[k - 1] if k > 0 else 0
+        der = n[k + 1] if k + 1 < len(n) else 0
+        if n[k] >= MIN_VELAS_ZONA and n[k] >= izq and n[k] >= der:
+            zonas.append((float(centros[k]), int(n[k])))
+    return zonas
+
+
 def niveles(precios, tol, minimo=None):
     """Agrupa precios de giro cercanos. Devuelve [(nivel, toques)] con 2+ toques."""
     if not precios:
@@ -174,15 +194,15 @@ def directriz_alcista(low, close, mins, t, atr):
             # primera vela que cierra por debajo después de i2
             debajo = np.where(cierres[i2 - i1 + 1:] < linea[i2 - i1 + 1:])[0]
             if len(debajo) == 0:
-                return (i1, low[i1], i2, low[i2], pend, None)
+                continue         # aún no rota: no da señal; buscar la que sí se haya roto
             rotura = i2 + 1 + int(debajo[0])
             if t - rotura > MAX_ROTURA[MARCO]:
-                return None      # la directriz más reciente se rompió hace demasiado
+                continue         # rota hace demasiado: probar una directriz más larga
             return (i1, low[i1], i2, low[i2], pend, rotura)
     return None
 
 
-def senal_venta(o, h, l, c, atr, t):
+def senal_venta(o, h, l, c, atr, t, comprobar_previas=True):
     """¿La vela t da señal de VENTA? Devuelve un dict o None."""
     if t < 30:
         return None
@@ -200,15 +220,14 @@ def senal_venta(o, h, l, c, atr, t):
     tol = TOL_NIVEL_ATR * atr[t]
     # niveles importantes: máximos que se rompieron (ahora soporte) y mínimos válidos
     # + dobles suelos/techos (2 toques) de cualquier giro
-    # + zonas de consolidación: sitios donde el precio giró 3 o más veces (máximos y mínimos)
-    zmin, zmax = pivotes(l, h, t - 1, K_ZONA)
+    # + zonas de congestión: donde el precio estuvo muchas velas (valen como "toques" = nº de velas)
     lvls = niveles([l[i] for i in mins] + [h[i] for i in maxs_rotos], tol, minimo=1) \
-        + niveles([l[i] for i in zmin] + [h[i] for i in zmax], tol, minimo=TOQUES_ZONA)
+        + zonas_congestion(c, t, atr[t])
 
     # soporte roto en esta vela: estaba cerrando por encima hace poco y ahora cierra debajo
     rotos = [
         (nv, tq) for nv, tq in lvls
-        if c[t] < nv and c[max(0, t - VENTANA_RUPTURA):t].max() > nv
+        if tq >= TOQUES_SENAL and c[t] < nv and c[max(0, t - VENTANA_RUPTURA):t].max() > nv
     ]
     if not rotos:
         return None
@@ -218,16 +237,12 @@ def senal_venta(o, h, l, c, atr, t):
     # solo el momento en que se cumplen LAS DOS condiciones (no repetir en velas siguientes)
     if c[t - 1] < linea_prev and c[t - 1] < soporte:
         return None
-    # una sola señal por directriz: si desde que se rompió ya se rompió otro soporte, no repetir
-    if rotura is not None:
-        for k in range(rotura, t):
-            lin_k = p1 + pend * (k - i1)
-            if c[k] < lin_k and any(c[k] < nv < c[max(0, k - VENTANA_RUPTURA):k].max() for nv, _ in lvls):
-                return None
 
-    # stop: encima del último retesteo (el último máximo de giro de las 20 velas previas);
+
+    # stop: encima del último retesteo (máximo de giro después de romper la directriz);
     # si no lo hay, encima del máximo de la vela de ruptura y la anterior
-    retest = [i for i in maxs if t - 20 <= i < t]
+    desde = max(t - 20, (rotura if rotura is not None else t) - 2)
+    retest = [i for i in pivotes(l, h, t - 1, 2)[1] if desde <= i < t]
     if retest:
         base_stop, tipo_stop = h[retest[-1]], "encima del último retesteo"
     else:
@@ -237,18 +252,24 @@ def senal_venta(o, h, l, c, atr, t):
     # objetivo: el siguiente soporte por debajo
     mins_mayores, maxs_mayores = pivotes(l, h, t - 1, K_MAYOR)
     candidatos_obj = [nv for nv, _ in lvls] + [l[i] for i in mins_mayores] + [h[i] for i in maxs_mayores]
-    debajo = [nv for nv in candidatos_obj if nv < c[t] - 1.0 * atr[t]]
-    objetivo = max(debajo) if debajo else None
-
-    # parcial: el mínimo de giro más alto que quede entre la entrada y el objetivo
-    candidatos = [l[i] for i in mins if l[i] < c[t] - 0.3 * atr[t]
-                  and (objetivo is None or l[i] > objetivo + 0.3 * atr[t])]
-    parcial = max(candidatos) if candidatos else None
-
     riesgo = stop - c[t]
+    debajo = [nv for nv in candidatos_obj if nv < c[t] - 0.5 * atr[t]]
+    # objetivo: el primer nivel que paga al menos RB_MIN veces el riesgo;
+    # parcial: el nivel más cercano antes de llegar a él
+    lejos = [nv for nv in debajo if c[t] - nv >= RB_MIN * riesgo]
+    objetivo = max(lejos) if lejos else None
+    cerca = [nv for nv in debajo if objetivo is None or nv > objetivo + 0.3 * atr[t]]
+    parcial = max(cerca) if cerca else None
+
     rb = (c[t] - objetivo) / riesgo if objetivo is not None and riesgo > 0 else None
     if rb is not None and rb < RB_MIN:
         return None
+    # no repetir el MISMO nivel con la misma directriz (sí avisar si rompe el siguiente soporte)
+    if comprobar_previas and rotura is not None:
+        for k in range(max(rotura, 30), t):
+            previa = senal_venta(o, h, l, c, atr, k, comprobar_previas=False)
+            if previa and previa["linea_pts"][:3] == (i1, p1, i2) and abs(previa["nivel"] - soporte) < atr[t]:
+                return None
     return {
         "dir": "venta", "t": t, "cierre": c[t], "nivel": soporte, "toques": toques,
         "linea": linea_t, "linea_pts": (i1, p1, i2, p2, pend), "rotura_linea": rotura,
@@ -410,7 +431,8 @@ def descargar(simbolos, marco=None):
 
 
 def leer_csv(ruta):
-    d = pd.read_csv(ruta, index_col=0, parse_dates=True)
+    d = pd.read_csv(ruta, index_col=0)
+    d.index = pd.to_datetime(d.index, utc=True)
     if d.index.tz is None:
         d.index = d.index.tz_localize("UTC")
     return d
