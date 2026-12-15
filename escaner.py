@@ -389,7 +389,10 @@ def escanear():
                     avisos += 1
         except Exception as e:      # un activo raro no debe parar el resto
             print(f"{sim}: error {e}")
-    json.dump(estado, open(ESTADO, "w"), indent=1, sort_keys=True)
+    if os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
+        json.dump(estado, open(ESTADO, "w"), indent=1, sort_keys=True)
+    else:
+        print("Telegram sin configurar: no se marcan avisos como enviados")
     print(f"Avisos enviados: {avisos}")
 
 
