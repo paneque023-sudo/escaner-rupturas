@@ -33,6 +33,8 @@ import activos
 
 # ---------------------------------------------------------------- ajustes
 K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
+K_ZONA = 2              # giros pequeños que se usan para detectar zonas de consolidación
+TOQUES_ZONA = 3         # toques mínimos para que una zona cuente
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
@@ -198,8 +200,10 @@ def senal_venta(o, h, l, c, atr, t):
     tol = TOL_NIVEL_ATR * atr[t]
     # niveles importantes: máximos que se rompieron (ahora soporte) y mínimos válidos
     # + dobles suelos/techos (2 toques) de cualquier giro
+    # + zonas de consolidación: sitios donde el precio giró 3 o más veces (máximos y mínimos)
+    zmin, zmax = pivotes(l, h, t - 1, K_ZONA)
     lvls = niveles([l[i] for i in mins] + [h[i] for i in maxs_rotos], tol, minimo=1) \
-        + niveles([l[i] for i in mins_todos] + [h[i] for i in maxs], tol)
+        + niveles([l[i] for i in zmin] + [h[i] for i in zmax], tol, minimo=TOQUES_ZONA)
 
     # soporte roto en esta vela: estaba cerrando por encima hace poco y ahora cierra debajo
     rotos = [
@@ -208,7 +212,8 @@ def senal_venta(o, h, l, c, atr, t):
     ]
     if not rotos:
         return None
-    soporte, toques = min(rotos, key=lambda x: x[0])     # el más cercano por encima
+    # prioridad: el nivel con más toques (la zona más clara); a igualdad, el más cercano
+    soporte, toques = max(rotos, key=lambda x: (x[1], -x[0]))
 
     # solo el momento en que se cumplen LAS DOS condiciones (no repetir en velas siguientes)
     if c[t - 1] < linea_prev and c[t - 1] < soporte:
