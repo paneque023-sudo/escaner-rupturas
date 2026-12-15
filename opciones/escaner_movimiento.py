@@ -140,6 +140,44 @@ def flujo_inusual(df: pd.DataFrame, tipo: str, spot: float, dte: int, venc: str,
     return salida
 
 
+def niveles_opciones(inusuales: list, cadenas: list, spot: float) -> dict:
+    """Precio al que apunta el dinero de las opciones.
+    - Zona del flujo: strike del lado dominante (calls o puts) donde entró más prima nueva.
+    - Muros de OI: strikes con más contratos abiertos por encima (calls) y por debajo (puts)
+      del precio en los vencimientos de medio plazo; suelen actuar de imán o de freno."""
+    out = {"zona_flujo": None, "zona_flujo_pct": None, "zona_flujo_txt": None,
+           "muro_calls": None, "muro_puts": None}
+    if inusuales:
+        pc = sum(x["prima_usd"] for x in inusuales if x["tipo"] == "call")
+        pp = sum(x["prima_usd"] for x in inusuales if x["tipo"] == "put")
+        lado = "call" if pc >= pp else "put"
+        porstrike = {}
+        for x in inusuales:
+            if x["tipo"] == lado:
+                k = (x["strike"], x["vencimiento"])
+                porstrike[k] = porstrike.get(k, 0) + x["prima_usd"]
+        if porstrike:
+            (strike, venc), prima = max(porstrike.items(), key=lambda kv: kv[1])
+            out["zona_flujo"] = strike
+            out["zona_flujo_pct"] = round((strike / spot - 1) * 100, 1)
+            out["zona_flujo_txt"] = (f"{lado.upper()} {strike:g} vence {venc} "
+                                     f"({out['zona_flujo_pct']:+.1f}% desde {spot:g}, ~{prima / 1e6:.2f} M$)")
+    oi_c, oi_p = {}, {}
+    for _, ch in cadenas:
+        for df, dest, cond in ((ch.calls, oi_c, lambda k: k > spot), (ch.puts, oi_p, lambda k: k < spot)):
+            if df is None or df.empty:
+                continue
+            oi = pd.to_numeric(df.get("openInterest"), errors="coerce").fillna(0)
+            for k, n in zip(df["strike"], oi):
+                if cond(k):
+                    dest[float(k)] = dest.get(float(k), 0) + int(n)
+    if oi_c:
+        out["muro_calls"] = max(oi_c, key=oi_c.get)
+    if oi_p:
+        out["muro_puts"] = max(oi_p, key=oi_p.get)
+    return out
+
+
 def iv_rank_propio(historial: pd.DataFrame, ticker: str, iv_hoy, minimo_dias: int):
     if iv_hoy is None or historial.empty:
         return None, 0
@@ -278,12 +316,14 @@ def analizar_ticker(yf, ticker: str, historial: pd.DataFrame, cfg=CONFIG) -> dic
         r["iv30"] = iv_atm(ch.calls, ch.puts, spot)
         r["dte_iv"] = dte_iv
 
-    inusuales = []
+    inusuales, cadenas = [], []
     medio_plazo = [x for x in vencs if cfg["dte_flujo_min"] <= x[1] <= cfg["dte_flujo_max"]]
     for v, dte in medio_plazo[: cfg["max_vencimientos_flujo"]]:
         ch = t.option_chain(v)
+        cadenas.append((v, ch))
         inusuales += flujo_inusual(ch.calls, "call", spot, dte, v, cfg)
         inusuales += flujo_inusual(ch.puts, "put", spot, dte, v, cfg)
+    r.update(niveles_opciones(inusuales, cadenas, spot))
 
     r["n_contratos_inusuales"] = len(inusuales)
     r["prima_calls"] = sum(x["prima_usd"] for x in inusuales if x["tipo"] == "call")
@@ -587,6 +627,7 @@ def registrar_senales(resultados: list, mercado: str, ruta=REGISTRO):
         "fecha": hoy, "mercado": mercado, "ticker": r.get("ticker"),
         "puntuacion": r.get("puntuacion"), "precio": r.get("precio"),
         "sesgo_flujo": r.get("sesgo_flujo"), "motivos": r.get("motivos"),
+        "zona_flujo": r.get("zona_flujo"), "muro_calls": r.get("muro_calls"), "muro_puts": r.get("muro_puts"),
     } for r in resultados])
     if filas.empty:
         return
@@ -619,6 +660,11 @@ def enviar_telegram(resultados: list, errores: list, analizados: int, mercado: s
         if r.get("sesgo_flujo") and r.get("sesgo_flujo") != "sin sesgo claro":
             lineas.append(f"   ↳ {_html(r.get('sesgo_flujo'))}")
         lineas.append(f"   {_html(motivos)}")
+        if r.get("zona_flujo_txt"):
+            lineas.append(f"   🎯 Dinero nuevo en: {_html(r['zona_flujo_txt'])}")
+        if r.get("muro_calls") or r.get("muro_puts"):
+            f = lambda x: f"{x:g}" if isinstance(x, (int, float)) and x == x else "—"
+            lineas.append(f"   🧱 Más contratos abiertos: calls en {f(r.get('muro_calls'))} · puts en {f(r.get('muro_puts'))}")
     if errores:
         lineas += ["", f"⚠️ Avisos ({len(errores)}): " + _html("; ".join(errores[:5]))]
     lineas += ["", "Candidatos para investigar, no señales de compra."]
@@ -688,7 +734,8 @@ def main():
     columnas = ["ticker", "puntuacion", "sesgo_flujo", "motivos", "precio", "iv30", "iv_rank",
                 "dias_historial_iv", "rv20", "iv_vs_rv", "atr_pctl", "bb_pctl", "rango20_pct",
                 "n_contratos_inusuales", "prima_calls", "prima_puts", "contratos_destacados",
-                "dias_resultados", "short_float_pct", "tipo_activo"]
+                "dias_resultados", "short_float_pct", "tipo_activo",
+                "zona_flujo", "zona_flujo_pct", "zona_flujo_txt", "muro_calls", "muro_puts"]
     df = pd.DataFrame(resultados).reindex(columns=columnas)
     nombre = f"escaner_{date.today().isoformat()}"
     df.to_csv(f"{nombre}.csv", index=False)
