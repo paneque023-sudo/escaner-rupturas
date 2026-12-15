@@ -36,7 +36,7 @@ K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
-MAX_VELAS_DESDE_ROTURA = 60   # la directriz tuvo que romperse hace como mucho N velas
+MAX_VELAS_DESDE_ROTURA = 20   # la directriz tuvo que romperse hace como mucho N velas
 HISTORIAL = "2y"        # historial diario que se descarga
 VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
@@ -208,6 +208,12 @@ def senal_venta(o, h, l, c, atr, t):
     # solo el momento en que se cumplen LAS DOS condiciones (no repetir en velas siguientes)
     if c[t - 1] < linea_prev and c[t - 1] < soporte:
         return None
+    # una sola señal por directriz: si desde que se rompió ya se rompió otro soporte, no repetir
+    if rotura is not None:
+        for k in range(rotura, t):
+            lin_k = p1 + pend * (k - i1)
+            if c[k] < lin_k and any(c[k] < nv < c[max(0, k - VENTANA_RUPTURA):k].max() for nv, _ in lvls):
+                return None
 
     # stop: encima del último retesteo (el último máximo de giro de las 20 velas previas);
     # si no lo hay, encima del máximo de la vela de ruptura y la anterior
