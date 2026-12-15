@@ -2,20 +2,24 @@ name: Escaner de rupturas
 
 on:
   schedule:
-    - cron: "45 5,6 * * *"   # 5:45 y 6:45 UTC; solo sigue la que cae a las 7:45 de España (invierno o verano)
-  workflow_dispatch:          # botón para lanzarlo a mano
+    - cron: "7 * * * *"       # cada hora (minuto 7): avisos de 4h al momento; a las 8 de España, resumen diario
+  workflow_dispatch:           # botón para lanzarlo a mano
     inputs:
       historico:
         description: "Opcional: símbolo para ver sus señales pasadas (ej. ^GSPC)"
         required: false
         default: ""
+      marco:
+        description: "Marco para la prueba con historial: 1d (diario) o 4h"
+        required: false
+        default: "1d"
       enviar:
         description: "En la prueba con historial, ¿mandar a Telegram? (si/no)"
         required: false
         default: "si"
 
 permissions:
-  contents: write             # para guardar estado.json (avisos ya enviados)
+  contents: write              # para guardar estado.json (avisos ya enviados)
 
 concurrency:
   group: escaner
@@ -24,7 +28,10 @@ concurrency:
 jobs:
   escanear:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,35 +42,35 @@ jobs:
 
       - name: Prueba con historial
         if: ${{ github.event.inputs.historico != '' }}
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event.inputs.enviar }}" = "si" ]; then F=--telegram; else F=; fi
-          python escaner.py --historico "${{ github.event.inputs.historico }}" $F
+          python escaner.py --marco "${{ github.event.inputs.marco }}" --historico "${{ github.event.inputs.historico }}" $F
 
-      - name: ¿Es la hora del resumen (7:45-8:59 en España)?
+      - name: Señales de 4 horas (aviso al momento)
+        if: ${{ github.event.inputs.historico == '' }}
+        run: python escaner.py --marco 4h
+
+      - name: ¿Toca el resumen diario (8:00-9:59 en España)?
         id: hora
+        if: ${{ github.event.inputs.historico == '' }}
         run: |
           H=$(TZ=Europe/Madrid date +%H)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "07" ] && [ "$H" != "08" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT; echo "Ahora son las $H en España: no toca"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "08" ] && [ "$H" != "09" ]; then
+            echo "diario=no" >> $GITHUB_OUTPUT
           else
-            echo "seguir=si" >> $GITHUB_OUTPUT
+            echo "diario=si" >> $GITHUB_OUTPUT
           fi
 
-      - name: Escanear todos los activos
-        if: ${{ github.event.inputs.historico == '' && steps.hora.outputs.seguir == 'si' }}
+      - name: Resumen diario
+        if: ${{ github.event.inputs.historico == '' && steps.hora.outputs.diario == 'si' }}
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FORZAR: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
-        run: python escaner.py
+        run: python escaner.py --marco 1d
 
       - name: Guardar avisos enviados
-        if: ${{ github.event.inputs.historico == '' && steps.hora.outputs.seguir == 'si' }}
+        if: ${{ github.event.inputs.historico == '' }}
         run: |
           git config user.name "escaner-bot"
           git config user.email "escaner-bot@users.noreply.github.com"
           git add estado.json
-          git diff --cached --quiet || (git commit -m "estado" && git push)
+          git diff --cached --quiet || (git commit -m "estado" && git pull --rebase -q && git push)

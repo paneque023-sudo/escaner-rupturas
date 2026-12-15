@@ -36,7 +36,8 @@ K_PIVOTE = 4            # velas a cada lado para confirmar un mínimo/máximo
 TOQUES_MIN = 2          # toques mínimos para un nivel normal (doble suelo/techo)
 TOL_NIVEL_ATR = 0.5     # dos toques son "el mismo nivel" si distan menos de esto x ATR
 VENTANA_RUPTURA = 6     # el precio tuvo que cerrar al otro lado del nivel en las últimas N velas
-MAX_VELAS_DESDE_ROTURA = 20   # la directriz tuvo que romperse hace como mucho N velas
+MAX_ROTURA = {"1d": 20, "4h": 40}   # la directriz tuvo que romperse hace como mucho N velas
+MARCO = "1d"            # marco temporal en uso: "1d" (diario) o "4h"
 HISTORIAL = "2y"        # historial diario que se descarga
 VELAS_A_REVISAR = 2     # en cada pasada se miran las 2 últimas velas cerradas
 K_MAYOR = 8             # velas a cada lado para un giro "mayor" (sirve de objetivo)
@@ -61,6 +62,10 @@ def velas_diarias(d, ahora=None):
         df.index = df.index.tz_localize("UTC")
     fechas = df.index.tz_convert("UTC").date
     return df[fechas < ahora.date()]
+
+
+def velas(d, simbolo):
+    return velas_diarias(d) if MARCO == "1d" else velas_4h(d, simbolo)
 
 
 def velas_4h(df1h, simbolo, ahora=None):
@@ -169,7 +174,7 @@ def directriz_alcista(low, close, mins, t, atr):
             if len(debajo) == 0:
                 return (i1, low[i1], i2, low[i2], pend, None)
             rotura = i2 + 1 + int(debajo[0])
-            if t - rotura > MAX_VELAS_DESDE_ROTURA:
+            if t - rotura > MAX_ROTURA[MARCO]:
                 return None      # la directriz más reciente se rompió hace demasiado
             return (i1, low[i1], i2, low[i2], pend, rotura)
     return None
@@ -288,7 +293,8 @@ def mensaje(simbolo, nombre, df, s):
     t0 = df.index[s["t"]]
     lineas = [
         f"{'🔴 VENTA' if venta else '🟢 COMPRA'} — <b>{nombre}</b> ({simbolo})",
-        f"Vela diaria del {pd.Timestamp(t0).strftime('%d/%m/%Y')}",
+        (f"Vela DIARIA del {pd.Timestamp(t0).strftime('%d/%m/%Y')}" if MARCO == "1d"
+         else f"Vela de 4H cerrada (inicio {hora_local(t0)}, hora España)"),
         f"Cierre: <b>{num(s['cierre'])}</b>",
         f"Rompe {'soporte' if venta else 'resistencia'} {num(s['nivel'])} ({s['toques']} toques) "
         f"y directriz {'alcista' if venta else 'bajista'} ({num(s['linea'])})",
@@ -347,7 +353,7 @@ def grafico(simbolo, nombre, df, s, ruta):
     for sp in ax.spines.values():
         sp.set_color("#2a2e39")
     ax.grid(color="#2a2e39", linewidth=0.5)
-    ax.set_title(f"{nombre} · Diario · {'VENTA' if s['dir'] == 'venta' else 'COMPRA'}",
+    ax.set_title(f"{nombre} · {'Diario' if MARCO == '1d' else '4h'} · {'VENTA' if s['dir'] == 'venta' else 'COMPRA'}",
                  color="white", fontsize=11, loc="left")
     ax.legend(loc="upper left", fontsize=7, facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="white")
     fig.tight_layout()
@@ -358,6 +364,8 @@ def grafico(simbolo, nombre, df, s, ruta):
 
 def telegram(texto, foto=None):
     token, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    h = pd.Timestamp.now(tz=ZONA).hour
+    silencio = "true" if (h >= 23 or h < 7) else "false"     # de noche llega sin sonido
     if not token or not chat:
         print("[sin Telegram configurado]\n" + texto + "\n")
         return
@@ -365,21 +373,25 @@ def telegram(texto, foto=None):
     url = f"https://api.telegram.org/bot{token}/"
     if foto:
         with open(foto, "rb") as f:
-            r = requests.post(url + "sendPhoto", data={"chat_id": chat, "caption": texto, "parse_mode": "HTML"},
+            r = requests.post(url + "sendPhoto", data={"chat_id": chat, "caption": texto, "parse_mode": "HTML",
+                                                         "disable_notification": silencio},
                               files={"photo": f}, timeout=30)
     else:
-        r = requests.post(url + "sendMessage", data={"chat_id": chat, "text": texto, "parse_mode": "HTML"}, timeout=30)
+        r = requests.post(url + "sendMessage", data={"chat_id": chat, "text": texto, "parse_mode": "HTML",
+                                                    "disable_notification": silencio}, timeout=30)
     if not r.ok:
         print("Error Telegram:", r.text)
 
 
 # ---------------------------------------------------------------- datos
-def descargar(simbolos):
+def descargar(simbolos, marco=None):
+    marco = marco or MARCO
     import yfinance as yf
     datos = {}
     for i in range(0, len(simbolos), 40):
         lote = simbolos[i:i + 40]
-        df = yf.download(lote, period=HISTORIAL, interval="1d", group_by="ticker",
+        df = yf.download(lote, period=HISTORIAL if marco == "1d" else "200d",
+                         interval="1d" if marco == "1d" else "1h", group_by="ticker",
                          auto_adjust=False, threads=True, progress=False)
         for s in lote:
             try:
@@ -407,13 +419,13 @@ def escanear():
     estado = json.load(open(ESTADO)) if os.path.exists(ESTADO) else {}
     os.makedirs(SALIDA, exist_ok=True)
     hoy = pd.Timestamp.now(tz=ZONA).strftime("%Y-%m-%d")
-    if estado.get("_ultimo_resumen") == hoy and not os.environ.get("FORZAR"):
+    if MARCO == "1d" and estado.get("_ultimo_resumen") == hoy and not os.environ.get("FORZAR"):
         print("El resumen de hoy ya se envió")
         return
     pendientes = []
     for sim, d1h in datos.items():
         try:
-            df = velas_diarias(d1h)
+            df = velas(d1h, sim)
             if len(df) < 40:
                 continue
             for t in range(len(df) - VELAS_A_REVISAR, len(df)):
@@ -421,25 +433,29 @@ def escanear():
                     s = senal(df, t, direccion)
                     if not s:
                         continue
-                    clave = f"{sim}|{direccion}"
+                    clave = f"{sim}|{direccion}" + ("" if MARCO == "1d" else "|4h")
                     marca = df.index[t].isoformat()
                     if estado.get(clave) == marca:
                         continue      # ya avisado
                     estado[clave] = marca
                     nombre = todos[sim]
-                    foto = grafico(sim, nombre, df, s, os.path.join(SALIDA, f"{sim}_{direccion}.png".replace("^", "")))
+                    foto = grafico(sim, nombre, df, s, os.path.join(SALIDA, f"{sim}_{direccion}_{MARCO}.png".replace("^", "")))
                     pendientes.append((mensaje(sim, nombre, df, s), foto))
         except Exception as e:      # un activo raro no debe parar el resto
             print(f"{sim}: error {e}")
     fecha = pd.Timestamp.now(tz=ZONA).strftime("%d/%m/%Y")
-    if pendientes:
+    if MARCO == "4h":
+        for texto, foto in pendientes:      # 4h: aviso al momento, sin resumen
+            telegram(texto, foto)
+    elif pendientes:
         telegram(f"☀️ <b>Buenos días. Escáner del {fecha}</b>\n{len(pendientes)} señal(es) en gráfico diario "
                  f"({len(datos)} activos revisados):")
         for texto, foto in pendientes:
             telegram(texto, foto)
     else:
         telegram(f"☀️ Escáner del {fecha}: hoy no hay señales ({len(datos)} activos revisados).")
-    estado["_ultimo_resumen"] = hoy
+    if MARCO == "1d":
+        estado["_ultimo_resumen"] = hoy
     avisos = len(pendientes)
     if os.environ.get("TELEGRAM_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
         json.dump(estado, open(ESTADO, "w"), indent=1, sort_keys=True)
@@ -450,7 +466,7 @@ def escanear():
 
 def historico(sim, d1h, nombre=None, enviar=False):
     nombre = nombre or activos.todos().get(sim, sim)
-    df = velas_diarias(d1h)
+    df = velas(d1h, sim)
     os.makedirs(SALIDA, exist_ok=True)
     encontradas = []
     for t in range(40, len(df)):
@@ -464,16 +480,18 @@ def historico(sim, d1h, nombre=None, enviar=False):
                 print(texto.replace("<b>", "").replace("</b>", "") + f"\n  gráfico: {ruta}\n")
                 if enviar:
                     telegram(texto, ruta)
-    print(f"{len(encontradas)} señales en {len(df)} velas diarias")
+    print(f"{len(encontradas)} señales en {len(df)} velas ({MARCO})")
     return df, encontradas
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--historico", help="símbolo para ver sus señales pasadas")
-    ap.add_argument("--csv", help="datos diarios desde un CSV (Open,High,Low,Close)")
+    ap.add_argument("--csv", help="datos (diarios o de 1h según --marco) desde un CSV (Open,High,Low,Close)")
     ap.add_argument("--telegram", action="store_true", help="en modo histórico, mandar también a Telegram")
+    ap.add_argument("--marco", choices=["1d", "4h"], default="1d", help="diario (1d) o 4 horas (4h)")
     a = ap.parse_args()
+    MARCO = a.marco
     if a.historico:
         d = leer_csv(a.csv) if a.csv else descargar([a.historico]).get(a.historico)
         if d is None:

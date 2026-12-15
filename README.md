@@ -1,7 +1,12 @@
 # Escáner de rupturas (Hugo)
 
 Vigila unos 160 activos (índices, materias primas, Nasdaq 100, divisas y 20 criptos)
-en velas DIARIAS y cada mañana a las 8:00 (hora de España) manda por Telegram un resumen con las señales del día anterior:
+en dos marcos:
+
+- **Diario:** cada mañana a las 8:00 (hora de España) llega un resumen con las señales del día anterior.
+- **4 horas:** el aviso llega al momento, en cuanto cierra la vela (de 23:00 a 7:00 llega sin sonido).
+
+La regla es la misma en los dos:
 
 - **VENTA:** una vela diaria **cierra** por debajo de la directriz alcista **y** por debajo de un soporte.
 - **COMPRA:** una vela diaria **cierra** por encima de la directriz bajista **y** por encima de una resistencia.
