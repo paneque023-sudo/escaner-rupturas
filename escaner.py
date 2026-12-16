@@ -193,6 +193,10 @@ def directriz_alcista(low, close, mins, t, atr, altos=None, sep_min=None):
             i1 = mins[a]
             if low[i1] >= low[i2] or i2 - i1 < (sep_min or SEPARACION_MIN):
                 continue
+            # el primer punto es el mínimo creciente ANTERIOR: no se puede saltar un mínimo
+            # válido intermedio que quede claramente por debajo del segundo punto
+            if any(i1 < j < i2 and low[j] < low[i2] - 0.5 * atr[i2] for j in mins):
+                continue
             pend = (low[i2] - low[i1]) / (i2 - i1)
             if pend < PENDIENTE_MIN_ATR * atr[i2]:
                 continue
@@ -330,6 +334,10 @@ def directriz_vigente(low, close, mins, T, atr):
         for a in range(b - 1, -1, -1):
             i1 = mins[a]
             if low[i1] >= low[i2] or i2 - i1 < SEPARACION_MIN:
+                continue
+            # el primer punto es el mínimo creciente ANTERIOR: no se puede saltar un mínimo
+            # válido intermedio que quede claramente por debajo del segundo punto
+            if any(i1 < j < i2 and low[j] < low[i2] - 0.5 * atr[i2] for j in mins):
                 continue
             pend = (low[i2] - low[i1]) / (i2 - i1)
             if pend < PENDIENTE_MIN_ATR * atr[i2]:
