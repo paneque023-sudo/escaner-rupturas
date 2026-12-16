@@ -127,13 +127,21 @@ def pivotes(low, high, hasta, k=K_PIVOTE):
 
 def estructura(c, h, l, mins, maxs, t):
     """Regla de Hugo: un mínimo solo vale para la directriz si DESPUÉS el precio
-    rompió (cerró por encima de) el máximo anterior a ese mínimo.
+    rompió (cerró por encima de) el máximo anterior a ese mínimo, es decir, si cerró
+    el rango completo por arriba.
     Devuelve (mínimos válidos, máximos rotos). Los máximos rotos son los niveles
     importantes: al romperse pasan a ser soporte."""
     validos = []
     for i in mins:
         previos = [j for j in maxs if j < i]
-        if previos and (c[i + 1:t] > h[previos[-1]]).any():
+        if not previos:
+            continue
+        # el "máximo anterior" es el techo de todo el rango previo: el más alto desde el
+        # último mínimo más bajo que este (no un rebote pequeño dentro del rango)
+        bajos = [j for j in mins if j < i and l[j] < l[i]]
+        desde = bajos[-1] if bajos else previos[-1]
+        techo = h[desde:i].max() if i > desde else h[previos[-1]]
+        if (c[i + 1:t] > techo).any():
             validos.append(i)
     rotos = [j for j in maxs if (c[j + 1:t] > h[j]).any()]
     return validos, rotos
@@ -174,41 +182,67 @@ def niveles(precios, tol, minimo=None):
     return [(float(np.mean(g)), len(g)) for g in grupos if len(g) >= (minimo or TOQUES_MIN)]
 
 
-def directriz_alcista(low, close, mins, t, atr):
+def directriz_alcista(low, close, mins, t, atr, altos=None, sep_min=None):
     """Busca la directriz alcista más reciente (dos mínimos crecientes) que el
     precio respetó hasta romperla. Devuelve (i1, p1, i2, p2, pendiente) o None."""
     for b in range(len(mins) - 1, 0, -1):
         i2 = mins[b]
+        hubo_linea = False
         for a in range(b - 1, -1, -1):
             i1 = mins[a]
-            if low[i1] >= low[i2] or i2 - i1 < SEPARACION_MIN:
+            if low[i1] >= low[i2] or i2 - i1 < (sep_min or SEPARACION_MIN):
                 continue
             pend = (low[i2] - low[i1]) / (i2 - i1)
             if pend < PENDIENTE_MIN_ATR * atr[i2]:
                 continue
             linea = low[i1] + pend * (np.arange(i1, t + 1) - i1)
             cierres = close[i1:t + 1]
-            # respetada: entre i1 e i2 ningún cierre por debajo
-            if (cierres[: i2 - i1 + 1] < linea[: i2 - i1 + 1]).any():
+            margen = 0.15 * atr[i2]
+            # bien tirada: entre los dos puntos TODOS los mínimos (mechas) quedan por encima,
+            # sin que la línea cruce por medio del precio
+            if (low[i1:i2 + 1] < linea[: i2 - i1 + 1] - margen).any():
                 continue
-            # primera vela que cierra por debajo después de i2
-            debajo = np.where(cierres[i2 - i1 + 1:] < linea[i2 - i1 + 1:])[0]
-            if len(debajo) == 0:
+            hubo_linea = True     # el último mínimo válido ya da una directriz bien tirada
+            # rotura: la ÚLTIMA vez que el precio cruzó la línea hacia abajo (si antes hubo una
+            # rotura falsa y el precio volvió por encima, cuenta la rotura nueva)
+            pos = np.arange(i2 + 1, t + 1)
+            bajo = cierres[i2 - i1 + 1:] < linea[i2 - i1 + 1:]
+            if not bajo.any():
                 continue         # aún no rota: no da señal; buscar la que sí se haya roto
-            rotura = i2 + 1 + int(debajo[0])
+            cruces = [k for k in range(len(pos)) if bajo[k] and (k == 0 or not bajo[k - 1])]
+            # una rotura anterior que duró o cayó mucho mata la línea (cruzaría el precio por medio);
+            # solo se perdonan roturas falsas cortas: hasta 3 velas y menos de 1 ATR por debajo
+            falsa_larga = False
+            for k0 in cruces[:-1]:
+                k1 = k0
+                while k1 < len(pos) and bajo[k1]:
+                    k1 += 1
+                prof = (linea[i2 - i1 + 1 + k0:i2 - i1 + 1 + k1] - cierres[i2 - i1 + 1 + k0:i2 - i1 + 1 + k1]).max()
+                if k1 - k0 > 3 or prof > atr[i2]:
+                    falsa_larga = True
+            if falsa_larga:
+                continue
+            rotura = int(pos[cruces[-1]])
             if t - rotura > MAX_ROTURA[MARCO]:
                 continue         # rota hace demasiado: probar una directriz más larga
+            # desde la rotura, el precio no puede haber vuelto con claridad por encima
+            if (cierres[rotura - i1 + 1:t - i1 + 1] > linea[rotura - i1 + 1:t - i1 + 1]).any():
+                continue
             return (i1, low[i1], i2, low[i2], pend, rotura)
+        if hubo_linea:
+            # la directriz se tira siempre hasta el ÚLTIMO mínimo válido: si esa no está rota,
+            # no hay señal (no vale volver a una línea vieja que deja mínimos por debajo)
+            return None
     return None
 
 
-def senal_venta(o, h, l, c, atr, t, comprobar_previas=True, filtrar=True):
+def senal_venta(o, h, l, c, atr, t, comprobar_previas=True, filtrar=True, sep_min=None):
     """¿La vela t da señal de VENTA? Devuelve un dict o None."""
     if t < 30:
         return None
     mins_todos, maxs = pivotes(l, h, t - 1)
     mins, maxs_rotos = estructura(c, h, l, mins_todos, maxs, t)
-    d = directriz_alcista(l, c, mins, t, atr)
+    d = directriz_alcista(l, c, mins, t, atr, h, sep_min)
     if not d:
         return None
     i1, p1, i2, p2, pend, rotura = d
@@ -401,15 +435,27 @@ def _senal_completa(df, t, direccion, superior=None, marco_sup=None):
     return s
 
 
+DIAS_SEPARACION = {"1d": 14, "4h": 5}   # días mínimos entre los dos puntos de una directriz
+
+
+def _sep_velas(df):
+    """Velas mínimas entre los dos puntos: los días de arriba pasados a velas de este activo
+    (un mercado de 24 h tiene 6 velas de 4 h al día; una acción, 2)."""
+    dias = max(1.0, (df.index[-1] - df.index[0]).total_seconds() / 86400)
+    por_dia = len(df) / dias
+    return max(SEPARACION_MIN, int(round(DIAS_SEPARACION[MARCO] * por_dia)))
+
+
 def _senal_base(df, t, direccion, filtrar=True):
     atr = calc_atr(df).values
+    sep = _sep_velas(df)
     if direccion == "venta":
         s = senal_venta(df["Open"].values, df["High"].values, df["Low"].values,
-                        df["Close"].values, atr, t, filtrar=filtrar)
+                        df["Close"].values, atr, t, filtrar=filtrar, sep_min=sep)
         return s
     # espejo: los máximos pasan a ser mínimos
     s = senal_venta(-df["Open"].values, -df["Low"].values, -df["High"].values,
-                    -df["Close"].values, atr, t, filtrar=filtrar)
+                    -df["Close"].values, atr, t, filtrar=filtrar, sep_min=sep)
     if not s:
         return None
     for k in ("cierre", "nivel", "linea", "stop", "parcial", "objetivo"):
