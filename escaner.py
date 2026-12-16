@@ -186,9 +186,9 @@ def niveles(precios, tol, minimo=None):
 def directriz_alcista(low, close, mins, t, atr, altos=None, sep_min=None):
     """Busca la directriz alcista más reciente (dos mínimos crecientes) que el
     precio respetó hasta romperla. Devuelve (i1, p1, i2, p2, pendiente) o None."""
+    cands = []
     for b in range(len(mins) - 1, 0, -1):
         i2 = mins[b]
-        hubo_linea = False
         for a in range(b - 1, -1, -1):
             i1 = mins[a]
             if low[i1] >= low[i2] or i2 - i1 < (sep_min or SEPARACION_MIN):
@@ -203,7 +203,6 @@ def directriz_alcista(low, close, mins, t, atr, altos=None, sep_min=None):
             # sin que la línea cruce por medio del precio
             if (low[i1:i2 + 1] < linea[: i2 - i1 + 1] - margen).any():
                 continue
-            hubo_linea = True     # el último mínimo válido ya da una directriz bien tirada
             # rotura: la ÚLTIMA vez que el precio cruzó la línea hacia abajo (si antes hubo una
             # rotura falsa y el precio volvió por encima, cuenta la rotura nueva)
             pos = np.arange(i2 + 1, t + 1)
@@ -224,17 +223,21 @@ def directriz_alcista(low, close, mins, t, atr, altos=None, sep_min=None):
             if falsa_larga:
                 continue
             rotura = int(pos[cruces[-1]])
+            # hasta la rotura ningún mínimo (mecha) puede quedar por debajo de la línea:
+            # así una directriz más larga solo vale si no se deja mínimos por debajo
+            if (low[i2:rotura] < linea[i2 - i1:rotura - i1] - margen).any():
+                continue
             if t - rotura > MAX_ROTURA[MARCO]:
                 continue         # rota hace demasiado: probar una directriz más larga
             # desde la rotura, el precio no puede haber vuelto con claridad por encima
             if (cierres[rotura - i1 + 1:t - i1 + 1] > linea[rotura - i1 + 1:t - i1 + 1]).any():
                 continue
-            return (i1, low[i1], i2, low[i2], pend, rotura)
-        if hubo_linea:
-            # la directriz se tira siempre hasta el ÚLTIMO mínimo válido: si esa no está rota,
-            # no hay señal (no vale volver a una línea vieja que deja mínimos por debajo)
-            return None
-    return None
+            cands.append((rotura, i2 - i1, (i1, low[i1], i2, low[i2], pend, rotura)))
+    if not cands:
+        return None
+    # si hay varias directrices bien tiradas y rotas, vale la que se acaba de romper
+    # (la rotura más reciente); a igualdad, la más larga (la de más arriba/abajo)
+    return max(cands, key=lambda x: (x[0], x[1]))[2]
 
 
 def senal_venta(o, h, l, c, atr, t, comprobar_previas=True, filtrar=True, sep_min=None):
@@ -321,6 +324,7 @@ def _arrays(df, sgn):
 
 def directriz_vigente(low, close, mins, T, atr):
     """Directriz (de mínimos válidos) que el precio sigue respetando: valor actual o None."""
+    cands = []
     for b in range(len(mins) - 1, 0, -1):
         i2 = mins[b]
         for a in range(b - 1, -1, -1):
