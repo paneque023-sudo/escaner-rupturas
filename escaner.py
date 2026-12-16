@@ -138,7 +138,8 @@ def estructura(c, h, l, mins, maxs, t):
             continue
         # el "máximo anterior" es el techo de todo el rango previo: el más alto desde el
         # último mínimo más bajo que este (no un rebote pequeño dentro del rango)
-        bajos = [j for j in mins if j < i and l[j] < l[i]]
+        rango_medio = float(np.mean(h[max(0, i - 14):i + 1] - l[max(0, i - 14):i + 1]))
+        bajos = [j for j in mins if j < i and l[j] < l[i] - rango_medio]   # claramente más bajo
         desde = bajos[-1] if bajos else previos[-1]
         techo = h[desde:i].max() if i > desde else h[previos[-1]]
         if (c[i + 1:t] > techo).any():
