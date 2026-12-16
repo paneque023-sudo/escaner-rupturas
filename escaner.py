@@ -626,6 +626,115 @@ def marco_superior(sim, dato_senal, diarios=None):
     return sem.iloc[:-1] if len(sem) else sem, "1w"      # sin la semana en curso
 
 
+# ---------------------------------------------------------------- retesteo (segunda entrada, la buena)
+VELAS_RETEST = {"1d": 10, "4h": 20}     # cuánto tiempo se vigila el retesteo tras la rotura
+
+
+def pendiente_de(sim, s, df):
+    """Lo que hay que recordar de una señal para vigilar su retesteo."""
+    return {"sim": sim, "dir": s["dir"], "marco": MARCO, "nivel": float(s["nivel"]),
+            "desde": df.index[s["t"]].isoformat(), "stop_orig": float(s["stop"]),
+            "objetivos": [[float(p), e] for p, e in (s.get("objetivos") or [])]
+            or ([[float(s["objetivo"]), "objetivo"]] if s.get("objetivo") is not None else [])}
+
+
+def buscar_retesteo(df, p, t):
+    """¿La vela t es el retesteo de la señal p? Vuelve a la zona rota y la rechaza (cierra al otro lado).
+    Devuelve dict, 'fin' si la señal ya no vale (ruptura fallida, objetivo alcanzado o caducada), o None."""
+    sgn = 1 if p["dir"] == "venta" else -1
+    idx = df.index
+    desde = pd.Timestamp(p["desde"])
+    pos = [i for i in range(len(df)) if idx[i] > desde]
+    if not pos or t < pos[0]:
+        return None
+    n = t - pos[0] + 1
+    if n > VELAS_RETEST[p["marco"]]:
+        return "fin"
+    o, h, l, c = _arrays(df, sgn)
+    atr = calc_atr(df).values
+    nivel = sgn * p["nivel"]
+    objs = [(sgn * q, e) for q, e in p["objetivos"]]
+    if c[t] > nivel + 0.5 * atr[t]:
+        return "fin"                                   # volvió por encima con fuerza: ruptura fallida
+    if objs and l[t] <= objs[0][0]:
+        return "fin"                                   # ya llegó al primer objetivo sin retestear
+    se_alejo = n >= 2 and l[pos[0]:t].min() <= nivel - 0.5 * atr[t]   # primero se fue, luego volvió
+    toca = h[t] >= nivel - 0.25 * atr[t]               # sube hasta la zona rota (o casi)
+    rechaza = c[t] < nivel and c[t] < o[t]             # y cierra por debajo, con vela bajista
+    if not (se_alejo and toca and rechaza):
+        return None
+    stop = max(h[t], nivel) + 0.25 * atr[t]            # por encima de la mecha y de la zona
+    riesgo = stop - c[t]
+    elegido = None
+    for q, e in objs:
+        rb = (c[t] - q) / riesgo if riesgo > 0 else 0
+        if rb >= RB_MIN:
+            elegido = (q, e, rb)
+            break
+    if elegido is None:
+        return None
+    return {"t": t, "cierre": sgn * c[t], "stop": sgn * stop, "objetivo": sgn * elegido[0],
+            "etiqueta": elegido[1], "rb": elegido[2], "nivel": p["nivel"], "dir": p["dir"]}
+
+
+def mensaje_retesteo(simbolo, nombre, df, r):
+    venta = r["dir"] == "venta"
+    t0 = df.index[r["t"]]
+    cuando = (f"vela DIARIA del {pd.Timestamp(t0).strftime('%d/%m/%Y')}" if MARCO == "1d"
+              else f"vela de 4H (inicio {hora_local(t0)}, hora España)")
+    lineas = [
+        f"🔁 <b>RETESTEO</b> {'VENTA' if venta else 'COMPRA'} — <b>{nombre}</b> ({simbolo})",
+        f"Vuelve a la zona rota de {num(r['nivel'])} y la rechaza ({cuando})",
+        f"Cierre: <b>{num(r['cierre'])}</b>",
+        f"Stop corto: {num(r['stop'])} ({'encima' if venta else 'debajo'} de la mecha del retesteo)",
+        f"Objetivo: {num(r['objetivo'])} · {r['etiqueta']} ← " + f"{r['rb']:.1f}".replace(".", ",") + " a 1",
+    ]
+    cruce = cruce_opciones(simbolo, r["dir"], r["cierre"])
+    if cruce:
+        lineas.append(cruce)
+    lineas.append("Esta es la entrada con mejor relación: revisa el gráfico y decide tú.")
+    return "\n".join(lineas)
+
+
+def grafico_retesteo(simbolo, nombre, df, r, ruta):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    t = r["t"]
+    v = df.iloc[max(0, t - 80):t + 1]
+    x = np.arange(len(v))
+    fig, ax = plt.subplots(figsize=(9, 5.5), dpi=110)
+    fig.patch.set_facecolor("#131722")
+    ax.set_facecolor("#131722")
+    col = np.where(v["Close"].values >= v["Open"].values, "#26a69a", "#ef5350")
+    ax.vlines(x, v["Low"], v["High"], color=col, linewidth=0.8)
+    ax.bar(x, np.abs(v["Close"] - v["Open"]).replace(0, 1e-9), bottom=np.minimum(v["Open"], v["Close"]),
+           color=col, width=0.6)
+    ax.axhline(r["nivel"], color="#2ecc71", linewidth=1.4, label="Zona rota " + num(r["nivel"]))
+    ax.axhline(r["stop"], color="#ff9800", linestyle="--", linewidth=1, label="Stop " + num(r["stop"]))
+    ax.axhline(r["objetivo"], color="#ff80ab", linestyle="--", linewidth=1.1,
+               label=f"Objetivo {num(r['objetivo'])} ({r['etiqueta']})")
+    venta = r["dir"] == "venta"
+    ax.scatter([len(v) - 1], [v["High"].iloc[-1] if venta else v["Low"].iloc[-1]],
+               marker="v" if venta else "^", s=120, color="#ff1744" if venta else "#00e676", zorder=6)
+    paso = max(1, len(v) // 6)
+    ax.set_xticks(x[::paso])
+    ax.set_xticklabels([pd.Timestamp(i).tz_convert(ZONA).strftime("%d/%m") for i in v.index[::paso]],
+                       color="#b2b5be", fontsize=8)
+    ax.tick_params(axis="y", colors="#b2b5be", labelsize=8)
+    ax.yaxis.tick_right()
+    for sp in ax.spines.values():
+        sp.set_color("#2a2e39")
+    ax.grid(color="#2a2e39", linewidth=0.5)
+    ax.set_title(f"{nombre} · {NOMBRE_MARCO[MARCO]} · RETESTEO {'VENTA' if venta else 'COMPRA'}",
+                 color="white", fontsize=11, loc="left")
+    ax.legend(loc="upper left", fontsize=7, facecolor="#1e222d", edgecolor="#2a2e39", labelcolor="white")
+    fig.tight_layout()
+    fig.savefig(ruta, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return ruta
+
+
 def escanear():
     todos = activos.todos()
     datos = descargar(list(todos))
@@ -638,11 +747,27 @@ def escanear():
         print("El resumen de hoy ya se envió")
         return
     pendientes = []
+    vigilar = estado.get("_retest", [])
+    sigue = [p for p in vigilar if p["marco"] != MARCO]     # los del otro marco no se tocan
     for sim, d1h in datos.items():
         try:
             df = velas(d1h, sim)
             if len(df) < 40:
                 continue
+            # 1) retesteos de señales anteriores
+            for p in [p for p in vigilar if p["marco"] == MARCO and p["sim"] == sim]:
+                resultado = None
+                for t in range(len(df) - VELAS_A_REVISAR, len(df)):
+                    resultado = buscar_retesteo(df, p, t)
+                    if resultado:
+                        break
+                if isinstance(resultado, dict):
+                    nombre = todos[sim]
+                    foto = grafico_retesteo(sim, nombre, df, resultado,
+                                            os.path.join(SALIDA, f"{sim}_retest_{MARCO}.png".replace("^", "")))
+                    pendientes.append((mensaje_retesteo(sim, nombre, df, resultado), foto))
+                elif resultado is None:
+                    sigue.append(p)                      # se sigue vigilando
             sup, msup = marco_superior(sim, d1h, diarios)
             for t in range(len(df) - VELAS_A_REVISAR, len(df)):
                 for direccion in ("venta", "compra"):
@@ -657,8 +782,11 @@ def escanear():
                     nombre = todos[sim]
                     foto = grafico(sim, nombre, df, s, os.path.join(SALIDA, f"{sim}_{direccion}_{MARCO}.png".replace("^", "")))
                     pendientes.append((mensaje(sim, nombre, df, s), foto))
+                    sigue.append(pendiente_de(sim, s, df))      # vigilar su retesteo
         except Exception as e:      # un activo raro no debe parar el resto
             print(f"{sim}: error {e}")
+            sigue += [p for p in vigilar if p["marco"] == MARCO and p["sim"] == sim and p not in sigue]
+    estado["_retest"] = sigue
     fecha = pd.Timestamp.now(tz=ZONA).strftime("%d/%m/%Y")
     if MARCO == "4h":
         for texto, foto in pendientes:      # 4h: aviso al momento, sin resumen
@@ -697,6 +825,19 @@ def historico(sim, d1h, nombre=None, enviar=False, diario=None):
                 print(texto.replace("<b>", "").replace("</b>", "") + f"\n  gráfico: {ruta}\n")
                 if enviar:
                     telegram(texto, ruta)
+                p = pendiente_de(sim, s, df)
+                for k in range(t + 1, len(df)):
+                    r = buscar_retesteo(df, p, k)
+                    if r == "fin":
+                        break
+                    if r:
+                        rr = os.path.join(SALIDA, f"{sim}_retest_{k}.png".replace("^", ""))
+                        grafico_retesteo(sim, nombre, df, r, rr)
+                        tr = mensaje_retesteo(sim, nombre, df, r)
+                        print(tr.replace("<b>", "").replace("</b>", "") + f"\n  gráfico: {rr}\n")
+                        if enviar:
+                            telegram(tr, rr)
+                        break
     print(f"{len(encontradas)} señales en {len(df)} velas ({MARCO})")
     return df, encontradas
 
