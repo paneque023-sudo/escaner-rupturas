@@ -251,6 +251,8 @@ def senal_venta(o, h, l, c, atr, t, comprobar_previas=True, filtrar=True, sep_mi
     linea_prev = p1 + pend * (t - 1 - i1)
     if c[t] >= linea_t:
         return None
+    if linea_t - c[t] > 3 * atr[t]:
+        return None          # la directriz quedó muy lejos: se rompió hace tiempo y ya no cuenta
 
     tol = TOL_NIVEL_ATR * atr[t]
     # niveles importantes: máximos que se rompieron (ahora soporte) y mínimos válidos
