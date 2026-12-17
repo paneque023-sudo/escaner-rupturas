@@ -8,14 +8,17 @@
  "CTSH|venta|4h": "2026-12-16T09:30:00-05:00",
  "DXCM|venta|4h": "2026-12-15T13:30:00-05:00",
  "FAST|venta|4h": "2026-12-16T09:30:00-05:00",
+ "HON|venta": "2026-12-16T00:00:00+00:00",
  "HON|venta|4h": "2026-12-16T09:30:00-05:00",
  "ILMN|compra|4h": "2026-12-16T09:30:00-05:00",
  "ISRG|compra|4h": "2026-12-16T09:30:00-05:00",
  "ISRG|venta|4h": "2026-12-15T13:30:00-05:00",
  "KLAC|compra|4h": "2026-12-16T09:30:00-05:00",
  "MELI|compra|4h": "2026-12-16T09:30:00-05:00",
+ "MRVL|compra": "2026-12-16T00:00:00+00:00",
  "MRVL|compra|4h": "2026-12-16T13:30:00-05:00",
  "PL=F|venta|4h": "2026-12-16T08:00:00+00:00",
+ "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "_retest": [
   {
    "desde": "2026-12-16T09:30:00-05:00",
@@ -60,7 +63,65 @@
    ],
    "sim": "MRVL",
    "stop_orig": 151.06090218680245
+  },
+  {
+   "desde": "2026-12-16T00:00:00+00:00",
+   "dir": "venta",
+   "marco": "1d",
+   "nivel": 19070.75024414063,
+   "objetivos": [
+    [
+     18326.6748046875,
+     "soporte fuerte semanal (4 toques)"
+    ],
+    [
+     16500.2333984375,
+     "soporte fuerte semanal (3 toques)"
+    ],
+    [
+     15584.25,
+     "soporte fuerte semanal (2 toques)"
+    ]
+   ],
+   "sim": "^IBEX",
+   "stop_orig": 19086.25464564732
+  },
+  {
+   "desde": "2026-12-16T00:00:00+00:00",
+   "dir": "venta",
+   "marco": "1d",
+   "nivel": 220.2626004900251,
+   "objetivos": [
+    [
+     211.36512647356307,
+     "soporte fuerte semanal (14 toques)"
+    ],
+    [
+     209.8874489593506,
+     "media 200 (semanal)"
+    ],
+    [
+     198.8545781915838,
+     "soporte fuerte semanal (22 toques)"
+    ]
+   ],
+   "sim": "HON",
+   "stop_orig": 225.47179064069476
+  },
+  {
+   "desde": "2026-12-16T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 155.4208698272705,
+   "objetivos": [
+    [
+     194.36744983673097,
+     "media 200 (diario)"
+    ]
+   ],
+   "sim": "MRVL",
+   "stop_orig": 148.10792770385743
   }
  ],
- "_ultimo_resumen": "2026-12-15"
+ "_ultimo_resumen": "2026-12-17"
 }
