@@ -2,8 +2,10 @@
  "ABNB|venta|4h": "2026-12-15T13:30:00-05:00",
  "AMAT|compra|4h": "2026-12-16T09:30:00-05:00",
  "AMD|compra|4h": "2026-12-16T09:30:00-05:00",
- "ARM|compra|4h": "2026-12-16T09:30:00-05:00",
+ "ARM|compra|4h": "2026-12-17T09:30:00-05:00",
  "AXON|venta|4h": "2026-12-15T13:30:00-05:00",
+ "CDNS|compra|4h": "2026-12-17T09:30:00-05:00",
+ "CEG|compra|4h": "2026-12-17T09:30:00-05:00",
  "COST|venta|4h": "2026-12-15T13:30:00-05:00",
  "CTSH|venta|4h": "2026-12-16T09:30:00-05:00",
  "DXCM|venta|4h": "2026-12-15T13:30:00-05:00",
@@ -14,9 +16,11 @@
  "ISRG|compra|4h": "2026-12-16T09:30:00-05:00",
  "ISRG|venta|4h": "2026-12-15T13:30:00-05:00",
  "KLAC|compra|4h": "2026-12-16T09:30:00-05:00",
+ "LRCX|compra|4h": "2026-12-17T09:30:00-05:00",
  "MELI|compra|4h": "2026-12-16T09:30:00-05:00",
  "MRVL|compra": "2026-12-16T00:00:00+00:00",
  "MRVL|compra|4h": "2026-12-16T13:30:00-05:00",
+ "NG=F|venta|4h": "2026-12-17T12:00:00+00:00",
  "PL=F|venta|4h": "2026-12-16T08:00:00+00:00",
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "_retest": [
@@ -79,6 +83,32 @@
    "stop_orig": 148.10792770385743
   },
   {
+   "desde": "2026-12-17T12:00:00+00:00",
+   "dir": "venta",
+   "marco": "4h",
+   "nivel": 3.92935701778957,
+   "objetivos": [
+    [
+     3.4291099989414215,
+     "media 200 (4h)"
+    ],
+    [
+     3.377692305124723,
+     "soporte fuerte diario (26 toques)"
+    ],
+    [
+     3.1586000045140583,
+     "soporte fuerte diario (30 toques)"
+    ],
+    [
+     3.012920000553131,
+     "media 200 (diario)"
+    ]
+   ],
+   "sim": "NG=F",
+   "stop_orig": 3.9292286464146207
+  },
+  {
    "desde": "2026-12-16T09:30:00-05:00",
    "dir": "venta",
    "marco": "4h",
@@ -101,26 +131,96 @@
    "stop_orig": 220.4668167114258
   },
   {
-   "desde": "2026-12-16T13:30:00-05:00",
+   "desde": "2026-12-17T09:30:00-05:00",
    "dir": "compra",
    "marco": "4h",
-   "nivel": 155.13644954136444,
+   "nivel": 190.67857633318235,
    "objetivos": [
     [
-     174.77999877929688,
-     "resistencia fuerte diario (4 toques)"
+     210.41285705566406,
+     "resistencia fuerte diario (7 toques)"
     ],
     [
-     194.36744983673097,
+     225.0357164655413,
+     "resistencia fuerte diario (7 toques)"
+    ],
+    [
+     236.63999938964844,
+     "resistencia fuerte diario (3 toques)"
+    ]
+   ],
+   "sim": "LRCX",
+   "stop_orig": 180.04012037004745
+  },
+  {
+   "desde": "2026-12-17T09:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 305.1042273385183,
+   "objetivos": [
+    [
+     329.2976011657715,
      "media 200 (diario)"
     ],
     [
-     197.30249786376953,
-     "resistencia fuerte diario (4 toques)"
+     343.9458797679228,
+     "resistencia fuerte diario (17 toques)"
+    ],
+    [
+     357.12908935546875,
+     "resistencia fuerte diario (11 toques)"
     ]
    ],
-   "sim": "MRVL",
-   "stop_orig": 151.06090218680245
+   "sim": "CDNS",
+   "stop_orig": 304.795217023577
+  },
+  {
+   "desde": "2026-12-17T09:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 238.69163131713867,
+   "objetivos": [
+    [
+     273.7215501403809,
+     "media 200 (diario)"
+    ],
+    [
+     281.2643330891927,
+     "resistencia fuerte diario (21 toques)"
+    ],
+    [
+     293.25230102539064,
+     "resistencia fuerte diario (10 toques)"
+    ]
+   ],
+   "sim": "CEG",
+   "stop_orig": 247.4010757446289
+  },
+  {
+   "desde": "2026-12-17T09:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 175.6685109819684,
+   "objetivos": [
+    [
+     197.56100158691407,
+     "resistencia fuerte diario (5 toques)"
+    ],
+    [
+     210.3972511291504,
+     "resistencia fuerte diario (4 toques)"
+    ],
+    [
+     224.5259979248047,
+     "resistencia fuerte diario (5 toques)"
+    ],
+    [
+     232.32765480041505,
+     "media 200 (4h)"
+    ]
+   ],
+   "sim": "ARM",
+   "stop_orig": 165.49523032052176
   }
  ],
  "_ultimo_resumen": "2026-12-17"
