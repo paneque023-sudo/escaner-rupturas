@@ -21,50 +21,6 @@
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "_retest": [
   {
-   "desde": "2026-12-16T09:30:00-05:00",
-   "dir": "venta",
-   "marco": "4h",
-   "nivel": 227.95803451538086,
-   "objetivos": [
-    [
-     210.1973637172154,
-     "soporte fuerte diario (35 toques)"
-    ],
-    [
-     204.13429537686434,
-     "soporte fuerte diario (44 toques)"
-    ],
-    [
-     197.77119056851257,
-     "soporte fuerte diario (51 toques)"
-    ]
-   ],
-   "sim": "HON",
-   "stop_orig": 220.4668167114258
-  },
-  {
-   "desde": "2026-12-16T13:30:00-05:00",
-   "dir": "compra",
-   "marco": "4h",
-   "nivel": 155.13644954136444,
-   "objetivos": [
-    [
-     174.77999877929688,
-     "resistencia fuerte diario (4 toques)"
-    ],
-    [
-     194.36744983673097,
-     "media 200 (diario)"
-    ],
-    [
-     197.30249786376953,
-     "resistencia fuerte diario (4 toques)"
-    ]
-   ],
-   "sim": "MRVL",
-   "stop_orig": 151.06090218680245
-  },
-  {
    "desde": "2026-12-16T00:00:00+00:00",
    "dir": "venta",
    "marco": "1d",
@@ -121,6 +77,50 @@
    ],
    "sim": "MRVL",
    "stop_orig": 148.10792770385743
+  },
+  {
+   "desde": "2026-12-16T09:30:00-05:00",
+   "dir": "venta",
+   "marco": "4h",
+   "nivel": 227.95803451538086,
+   "objetivos": [
+    [
+     210.1973637172154,
+     "soporte fuerte diario (35 toques)"
+    ],
+    [
+     204.13429537686434,
+     "soporte fuerte diario (44 toques)"
+    ],
+    [
+     197.77119056851257,
+     "soporte fuerte diario (51 toques)"
+    ]
+   ],
+   "sim": "HON",
+   "stop_orig": 220.4668167114258
+  },
+  {
+   "desde": "2026-12-16T13:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 155.13644954136444,
+   "objetivos": [
+    [
+     174.77999877929688,
+     "resistencia fuerte diario (4 toques)"
+    ],
+    [
+     194.36744983673097,
+     "media 200 (diario)"
+    ],
+    [
+     197.30249786376953,
+     "resistencia fuerte diario (4 toques)"
+    ]
+   ],
+   "sim": "MRVL",
+   "stop_orig": 151.06090218680245
   }
  ],
  "_ultimo_resumen": "2026-12-17"
