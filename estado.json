@@ -358,6 +358,54 @@
    "stop_orig": 254.31878193446568
   },
   {
+   "desde": "2026-12-17T09:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 238.69163131713867,
+   "objetivos": [
+    [
+     273.44745010375976,
+     "media 200 (diario)"
+    ],
+    [
+     279.21756172180176,
+     "resistencia fuerte diario (16 toques)"
+    ],
+    [
+     288.867924616887,
+     "resistencia fuerte diario (13 toques)"
+    ],
+    [
+     301.2600014426491,
+     "resistencia fuerte diario (11 toques)"
+    ]
+   ],
+   "sim": "CEG",
+   "stop_orig": 247.4010757446289
+  },
+  {
+   "desde": "2026-12-17T13:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 267.4174329969618,
+   "objetivos": [
+    [
+     273.44745010375976,
+     "media 200 (diario)"
+    ],
+    [
+     279.21756172180176,
+     "resistencia fuerte diario (16 toques)"
+    ],
+    [
+     288.867924616887,
+     "resistencia fuerte diario (13 toques)"
+    ]
+   ],
+   "sim": "CEG",
+   "stop_orig": 254.31878193446568
+  },
+  {
    "desde": "2026-12-17T13:30:00-05:00",
    "dir": "compra",
    "marco": "4h",
