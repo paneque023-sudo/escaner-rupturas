@@ -6,6 +6,7 @@
  "ARM|compra|4h": "2026-12-17T09:30:00-05:00",
  "AXON|compra|4h": "2026-12-18T09:30:00-05:00",
  "AXON|venta|4h": "2026-12-15T13:30:00-05:00",
+ "BKR|compra|4h": "2026-12-18T13:30:00-05:00",
  "CDNS|compra|4h": "2026-12-17T09:30:00-05:00",
  "CEG|compra|4h": "2026-12-17T13:30:00-05:00",
  "COST|venta|4h": "2026-12-15T13:30:00-05:00",
@@ -200,6 +201,28 @@
    ],
    "sim": "ADI",
    "stop_orig": 345.541983468192
+  },
+  {
+   "desde": "2026-12-18T13:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 46.12696136747089,
+   "objetivos": [
+    [
+     48.20999984741211,
+     "resistencia fuerte diario (5 toques)"
+    ],
+    [
+     49.895454753528945,
+     "resistencia fuerte diario (11 toques)"
+    ],
+    [
+     51.30999946594238,
+     "resistencia fuerte diario (4 toques)"
+    ]
+   ],
+   "sim": "BKR",
+   "stop_orig": 45.70821394239153
   },
   {
    "desde": "2026-12-17T09:30:00-05:00",
