@@ -37,10 +37,11 @@
  "MRVL|compra": "2026-12-16T00:00:00+00:00",
  "MRVL|compra|4h": "2026-12-16T13:30:00-05:00",
  "MSFT|compra|4h": "2026-12-18T09:30:00-05:00",
- "NG=F|venta|4h": "2026-12-18T04:00:00+00:00",
+ "NG=F|venta|4h": "2026-12-23T08:00:00+00:00",
  "NVDA|compra": "2026-12-17T00:00:00+00:00",
  "PL=F|venta|4h": "2026-12-16T08:00:00+00:00",
  "SUI20947-USD|compra|4h": "2026-12-19T00:00:00+00:00",
+ "^IBEX|compra|4h": "2026-12-23T07:00:00-05:00",
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "^NDX|compra|4h": "2026-12-21T13:30:00-05:00",
  "_retest": [
@@ -246,6 +247,76 @@
    ],
    "sim": "^NDX",
    "stop_orig": 27183.456515066966
+  },
+  {
+   "desde": "2026-12-23T03:00:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 19354.114118303572,
+   "objetivos": [
+    [
+     19740.866536458332,
+     "resistencia fuerte diario (6 toques)"
+    ],
+    [
+     19951.614397321428,
+     "resistencia fuerte diario (7 toques)"
+    ],
+    [
+     20255.19970703125,
+     "resistencia fuerte diario (4 toques)"
+    ]
+   ],
+   "sim": "^IBEX",
+   "stop_orig": 19286.81962890625
+  },
+  {
+   "desde": "2026-12-23T07:00:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 19498.237060546875,
+   "objetivos": [
+    [
+     19740.866536458332,
+     "resistencia fuerte diario (6 toques)"
+    ],
+    [
+     19951.614397321428,
+     "resistencia fuerte diario (7 toques)"
+    ],
+    [
+     20255.19970703125,
+     "resistencia fuerte diario (4 toques)"
+    ]
+   ],
+   "sim": "^IBEX",
+   "stop_orig": 19396.10177176339
+  },
+  {
+   "desde": "2026-12-23T08:00:00+00:00",
+   "dir": "venta",
+   "marco": "4h",
+   "nivel": 3.3602000077565513,
+   "objetivos": [
+    [
+     3.0230700016021728,
+     "media 200 (diario)"
+    ],
+    [
+     2.924022712490775,
+     "soporte fuerte diario (44 toques)"
+    ],
+    [
+     2.730212117686416,
+     "soporte fuerte diario (33 toques)"
+    ],
+    [
+     2.50926921917842,
+     "soporte fuerte diario (26 toques)"
+    ]
+   ],
+   "sim": "NG=F",
+   "stop_orig": 3.5725713934217183
   },
   {
    "desde": "2026-12-21T09:30:00-05:00",
