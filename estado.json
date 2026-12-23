@@ -1,6 +1,6 @@
 {
  "ABNB|venta|4h": "2026-12-15T13:30:00-05:00",
- "ADI|compra|4h": "2026-12-17T13:30:00-05:00",
+ "ADI|compra|4h": "2026-12-23T09:30:00-05:00",
  "AMAT|compra|4h": "2026-12-16T09:30:00-05:00",
  "AMD|compra|4h": "2026-12-16T09:30:00-05:00",
  "ARM|compra|4h": "2026-12-17T09:30:00-05:00",
@@ -33,14 +33,16 @@
  "KLAC|compra|4h": "2026-12-16T09:30:00-05:00",
  "LRCX|compra": "2026-12-17T00:00:00+00:00",
  "LRCX|compra|4h": "2026-12-17T09:30:00-05:00",
+ "LULU|compra|4h": "2026-12-23T09:30:00-05:00",
  "MELI|compra|4h": "2026-12-16T09:30:00-05:00",
  "MRVL|compra": "2026-12-16T00:00:00+00:00",
  "MRVL|compra|4h": "2026-12-16T13:30:00-05:00",
- "MSFT|compra|4h": "2026-12-18T09:30:00-05:00",
+ "MSFT|compra|4h": "2026-12-23T13:30:00-05:00",
  "NG=F|venta|4h": "2026-12-23T08:00:00+00:00",
  "NVDA|compra": "2026-12-17T00:00:00+00:00",
  "PL=F|venta|4h": "2026-12-16T08:00:00+00:00",
  "SUI20947-USD|compra|4h": "2026-12-19T00:00:00+00:00",
+ "^GSPC|compra|4h": "2026-12-23T13:30:00-05:00",
  "^IBEX|compra|4h": "2026-12-23T07:00:00-05:00",
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "^NDX|compra|4h": "2026-12-21T13:30:00-05:00",
@@ -227,6 +229,28 @@
    "stop_orig": 123.2688535962786
   },
   {
+   "desde": "2026-12-23T13:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 7355.419660295762,
+   "objetivos": [
+    [
+     7542.968017578125,
+     "resistencia fuerte diario (10 toques) + media 200 (4h)"
+    ],
+    [
+     7650.550825639205,
+     "resistencia fuerte diario (11 toques)"
+    ],
+    [
+     7783.713600852273,
+     "resistencia fuerte diario (11 toques)"
+    ]
+   ],
+   "sim": "^GSPC",
+   "stop_orig": 7295.037465122768
+  },
+  {
    "desde": "2026-12-18T09:30:00-05:00",
    "dir": "compra",
    "marco": "4h",
@@ -319,6 +343,28 @@
    "stop_orig": 3.5725713934217183
   },
   {
+   "desde": "2026-12-23T13:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 459.0908551897318,
+   "objetivos": [
+    [
+     469.22100219726565,
+     "resistencia fuerte diario (10 toques)"
+    ],
+    [
+     485.23200073242185,
+     "resistencia fuerte diario (15 toques)"
+    ],
+    [
+     499.686471378102,
+     "resistencia fuerte diario (17 toques) + media 200 (4h)"
+    ]
+   ],
+   "sim": "MSFT",
+   "stop_orig": 453.83765607561384
+  },
+  {
    "desde": "2026-12-21T09:30:00-05:00",
    "dir": "compra",
    "marco": "4h",
@@ -339,28 +385,6 @@
    ],
    "sim": "GOOGL",
    "stop_orig": 281.3967509678432
-  },
-  {
-   "desde": "2026-12-16T09:30:00-05:00",
-   "dir": "venta",
-   "marco": "4h",
-   "nivel": 227.95803451538086,
-   "objetivos": [
-    [
-     210.1973637172154,
-     "soporte fuerte diario (35 toques)"
-    ],
-    [
-     204.13429537686434,
-     "soporte fuerte diario (44 toques)"
-    ],
-    [
-     197.77119056851257,
-     "soporte fuerte diario (51 toques)"
-    ]
-   ],
-   "sim": "HON",
-   "stop_orig": 220.4668167114258
   },
   {
    "desde": "2026-12-17T13:30:00-05:00",
@@ -385,26 +409,48 @@
    "stop_orig": 345.541983468192
   },
   {
-   "desde": "2026-12-21T09:30:00-05:00",
+   "desde": "2026-12-23T09:30:00-05:00",
    "dir": "compra",
    "marco": "4h",
-   "nivel": 47.9306230545044,
+   "nivel": 357.43551581246487,
    "objetivos": [
     [
-     49.29000027974447,
+     365.3866678873698,
      "resistencia fuerte diario (6 toques)"
     ],
     [
-     50.38499984741211,
-     "resistencia fuerte diario (10 toques)"
+     378.6998506164551,
+     "media 200 (diario) + media 200 (4h)"
     ],
     [
-     51.472357245052564,
-     "directriz diario"
+     382.83499908447266,
+     "resistencia fuerte diario (12 toques)"
     ]
    ],
-   "sim": "BKR",
-   "stop_orig": 46.730463354928155
+   "sim": "ADI",
+   "stop_orig": 350.3343542916434
+  },
+  {
+   "desde": "2026-12-23T09:30:00-05:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 90.6337867464339,
+   "objetivos": [
+    [
+     102.55142865862165,
+     "resistencia fuerte diario (7 toques)"
+    ],
+    [
+     105.35406532287598,
+     "media 200 (4h)"
+    ],
+    [
+     107.61500040690105,
+     "resistencia fuerte diario (6 toques) + directriz diario"
+    ]
+   ],
+   "sim": "LULU",
+   "stop_orig": 90.44364651271275
   },
   {
    "desde": "2026-12-21T09:30:00-05:00",
