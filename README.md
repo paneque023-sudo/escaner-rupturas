@@ -58,7 +58,7 @@ Para añadir o quitar activos, edita `activos.py`.
 
 Antes funcionaba en el portátil con n8n Cloud; ahora va aquí, en GitHub, y manda directamente a Telegram.
 
-- **Cuándo:** de lunes a viernes a las 10:45 (hora de España). Llegan dos mensajes: acciones/ETF y divisas.
+- **Cuándo:** de lunes a viernes, una vez al día, en el primer hueco que dé GitHub a partir de las 8:00 (hora de España; GitHub retrasa los horarios, así que la hora varía). Llegan dos mensajes: acciones/ETF y divisas.
 - **Qué hace:** puntúa de 0 a 100 la probabilidad de movimiento fuerte a 1-3 meses (volatilidad comprimida,
   IV barata, flujo inusual de opciones a 45-120 días, resultados próximos, short interest; en divisas, COT y carry).
 - **Histórico:** `historial_iv.csv` (para el IV Rank propio), `cot_divisas.csv` (copia del informe COT) y

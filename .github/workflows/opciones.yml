@@ -1,15 +1,20 @@
 name: Escaner de opciones
 
 on:
+  # GitHub lanza los horarios con horas de retraso (y se salta algunos), así que hay muchos intentos
+  # y se envía en el primero que llegue a partir de las 8:00 de España. Solo una vez al día.
   schedule:
-    - cron: "45 8,9 * * 1-5"   # 8:45 y 9:45 UTC de lunes a viernes; solo sigue la que cae a las 10:45 de España
-  workflow_dispatch:            # botón para lanzarlo a mano
+    - cron: "23 2-14 * * 1-5"
+  workflow_run:                 # intento extra cada vez que termina el escáner de rupturas
+    workflows: ["Escaner de rupturas"]
+    types: [completed]
+  workflow_dispatch:            # botón para lanzarlo a mano (envía siempre)
 
 permissions:
   contents: write
 
 concurrency:
-  group: escaner                # comparte cola con el de rupturas para no pisarse al guardar
+  group: opciones               # cola propia: dos intentos nunca van a la vez
   cancel-in-progress: false
 
 jobs:
@@ -23,18 +28,20 @@ jobs:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
-      - name: ¿Son las 10:45 en España?
-        id: hora
-        working-directory: .
-        run: |
-          H=$(TZ=Europe/Madrid date +%H)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "10" ]; then
-            echo "seguir=no" >> $GITHUB_OUTPUT; echo "Son las $H en España: no toca"
-          else
-            echo "seguir=si" >> $GITHUB_OUTPUT
-          fi
       - uses: actions/checkout@v4
-        if: steps.hora.outputs.seguir == 'si'
+        with:
+          ref: main                 # siempre lo último, para saber si hoy ya se envió
+      - name: ¿Toca enviar hoy?
+        id: hora
+        run: |
+          H=$(TZ=Europe/Madrid date +%-H); D=$(TZ=Europe/Madrid date +%u); HOY=$(TZ=Europe/Madrid date +%F)
+          S=si
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            if [ "$D" -gt 5 ]; then S=no; echo "Fin de semana"; fi
+            if [ "$H" -lt 8 ]; then S=no; echo "Aún no son las 8 en España"; fi
+            if grep -q "^$HOY,acciones," registro_senales.csv; then S=no; echo "Hoy ya se envió"; fi
+          fi
+          echo "seguir=$S" >> $GITHUB_OUTPUT; echo "España: $HOY, $H h -> seguir=$S"
       - uses: actions/setup-python@v5
         if: steps.hora.outputs.seguir == 'si'
         with:
@@ -49,9 +56,10 @@ jobs:
         if: steps.hora.outputs.seguir == 'si'
         run: python escaner_movimiento.py --divisas
       - name: Guardar histórico (IV, COT y registro de señales)
-        if: steps.hora.outputs.seguir == 'si'
+        if: ${{ !cancelled() && steps.hora.outputs.seguir == 'si' }}
         run: |
           git config user.name "escaner-bot"
           git config user.email "escaner-bot@users.noreply.github.com"
           git add historial_iv.csv cot_divisas.csv registro_senales.csv
-          git diff --cached --quiet || (git commit -m "opciones: histórico" && git pull --rebase -q && git push)
+          git diff --cached --quiet || git commit -m "opciones: histórico"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1

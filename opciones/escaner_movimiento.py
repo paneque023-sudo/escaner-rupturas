@@ -12,7 +12,7 @@ Combina cinco señales por activo:
 Resultado: CSV (y Excel opcional) ordenado por puntuación, top 10 por Telegram
 (variables TELEGRAM_TOKEN y TELEGRAM_CHAT_ID) y registro de todas las señales en
 registro_senales.csv para comprobar más adelante si funcionan.
-Se ejecuta solo en GitHub Actions de lunes a viernes a las 10:45 (hora de España).
+Se ejecuta solo en GitHub Actions de lunes a viernes, una vez al día a partir de las 8:00 (hora de España).
 
 Uso:
   pip install yfinance pandas numpy requests openpyxl
