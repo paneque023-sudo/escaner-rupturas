@@ -108,15 +108,56 @@ def indicadores_precio(hist: pd.DataFrame) -> dict:
     }
 
 
-def iv_atm(calls: pd.DataFrame, puts: pd.DataFrame, spot: float):
-    """Media de la IV de los 2 strikes más cercanos al precio en calls y puts."""
-    valores = []
-    for df in (calls, puts):
-        if df is None or df.empty or "impliedVolatility" not in df:
+def _precio_bs(tipo: str, spot: float, strike: float, t: float, sigma: float) -> float:
+    """Black-Scholes sin tipos ni dividendos (al promediar call y put, el error casi se anula)."""
+    n = lambda x: 0.5 * (1 + math.erf(x / math.sqrt(2)))
+    d1 = (math.log(spot / strike) + 0.5 * sigma ** 2 * t) / (sigma * math.sqrt(t))
+    d2 = d1 - sigma * math.sqrt(t)
+    if tipo == "call":
+        return spot * n(d1) - strike * n(d2)
+    return strike * n(-d2) - spot * n(-d1)
+
+
+def iv_desde_precio(tipo: str, spot: float, strike: float, dte: int, prima: float):
+    """Volatilidad implícita que corresponde a una prima (bisección). None si no tiene sentido."""
+    if not (prima and prima > 0 and dte > 0 and spot > 0 and strike > 0):
+        return None
+    t, lo, hi = dte / 365, 0.01, 5.0
+    if not _precio_bs(tipo, spot, strike, t, lo) < prima < _precio_bs(tipo, spot, strike, t, hi):
+        return None
+    for _ in range(60):
+        m = (lo + hi) / 2
+        if _precio_bs(tipo, spot, strike, t, m) < prima:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def iv_atm(calls: pd.DataFrame, puts: pd.DataFrame, spot: float, dte: int):
+    """Media de la IV de los 2 strikes más cercanos al precio en calls y puts.
+    Con el mercado cerrado Yahoo da bid/ask a cero y una IV falsa (0-3 %): entonces se calcula
+    a partir del último precio negociado, si es de los últimos 5 días."""
+    medias = []
+    for tipo, df in (("call", calls), ("put", puts)):
+        if df is None or df.empty:
             continue
+        valores = []
         d = df.assign(dist=(df["strike"] - spot).abs()).nsmallest(2, "dist")
-        valores += [v for v in d["impliedVolatility"].tolist() if pd.notna(v) and 0.01 < v < 5]
-    return round(float(np.mean(valores)), 4) if valores else None
+        for _, f in d.iterrows():
+            bid, ask, iv = f.get("bid"), f.get("ask"), f.get("impliedVolatility")
+            if pd.notna(bid) and pd.notna(ask) and bid > 0 and ask > 0 and pd.notna(iv) and 0.05 <= iv < 5:
+                valores.append(float(iv))
+                continue
+            ultimo = pd.to_datetime(f.get("lastTradeDate"), utc=True, errors="coerce")
+            if pd.isna(ultimo) or (pd.Timestamp.now(tz="UTC") - ultimo).days > 5:
+                continue
+            iv = iv_desde_precio(tipo, spot, float(f["strike"]), dte, f.get("lastPrice"))
+            if iv and 0.03 <= iv < 5:
+                valores.append(iv)
+        if valores:
+            medias.append(float(np.mean(valores)))
+    return round(float(np.mean(medias)), 4) if medias else None
 
 
 def flujo_inusual(df: pd.DataFrame, tipo: str, spot: float, dte: int, venc: str, cfg=CONFIG) -> list:
@@ -313,7 +354,7 @@ def analizar_ticker(yf, ticker: str, historial: pd.DataFrame, cfg=CONFIG) -> dic
     if vencs:
         v_iv, dte_iv = min(vencs, key=lambda x: abs(x[1] - cfg["dte_iv_objetivo"]))
         ch = t.option_chain(v_iv)
-        r["iv30"] = iv_atm(ch.calls, ch.puts, spot)
+        r["iv30"] = iv_atm(ch.calls, ch.puts, spot, dte_iv)
         r["dte_iv"] = dte_iv
 
     inusuales, cadenas = [], []
@@ -544,10 +585,10 @@ def analizar_divisa(yf, par, bancos: dict, cot_pct: dict, cfg=CONFIG) -> dict:
             t = yf.Ticker(etf)
             vencs = [(v, (datetime.strptime(v, "%Y-%m-%d").date() - hoy).days) for v in (t.options or [])]
             if vencs:
-                v_iv, _ = min(vencs, key=lambda x: abs(x[1] - cfg["dte_iv_objetivo"]))
+                v_iv, dte_iv = min(vencs, key=lambda x: abs(x[1] - cfg["dte_iv_objetivo"]))
                 spot_etf = float(t.history(period="5d")["Close"].dropna().iloc[-1])
                 ch = t.option_chain(v_iv)
-                r["iv30"] = iv_atm(ch.calls, ch.puts, spot_etf)
+                r["iv30"] = iv_atm(ch.calls, ch.puts, spot_etf, dte_iv)
                 if r["iv30"] and r["rv20"]:
                     r["iv_vs_rv"] = round(r["iv30"] / r["rv20"], 2)
         except Exception:
