@@ -43,6 +43,7 @@
  "NVDA|compra": "2026-12-17T00:00:00+00:00",
  "PL=F|venta|4h": "2026-12-16T08:00:00+00:00",
  "SUI20947-USD|compra|4h": "2026-12-19T00:00:00+00:00",
+ "UNI7083-USD|compra|4h": "2026-12-25T08:00:00+00:00",
  "^GSPC|compra|4h": "2026-12-23T13:30:00-05:00",
  "^IBEX|compra|4h": "2026-12-23T07:00:00-05:00",
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
@@ -540,6 +541,28 @@
    ],
    "sim": "DOGE-USD",
    "stop_orig": 0.046947358761514936
+  },
+  {
+   "desde": "2026-12-25T08:00:00+00:00",
+   "dir": "compra",
+   "marco": "4h",
+   "nivel": 4.480626847062792,
+   "objetivos": [
+    [
+     4.67872006893158,
+     "resistencia fuerte diario (20 toques)"
+    ],
+    [
+     4.9331674045986595,
+     "resistencia fuerte diario (18 toques)"
+    ],
+    [
+     5.171419404745102,
+     "media 200 (diario)"
+    ]
+   ],
+   "sim": "UNI7083-USD",
+   "stop_orig": 4.478403762408665
   }
  ],
  "_ultimo_resumen": "2026-12-22"
