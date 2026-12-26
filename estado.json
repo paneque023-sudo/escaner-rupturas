@@ -519,28 +519,6 @@
    ],
    "sim": "AXON",
    "stop_orig": 420.8105754307338
-  },
-  {
-   "desde": "2026-12-22T20:00:00+00:00",
-   "dir": "compra",
-   "marco": "4h",
-   "nivel": 0.04778553465647357,
-   "objetivos": [
-    [
-     0.05630616657435894,
-     "resistencia fuerte diario (6 toques)"
-    ],
-    [
-     0.058871615964632765,
-     "resistencia fuerte diario (13 toques)"
-    ],
-    [
-     0.06118588193374522,
-     "resistencia fuerte diario (17 toques)"
-    ]
-   ],
-   "sim": "DOGE-USD",
-   "stop_orig": 0.046947358761514936
   }
  ],
  "_ultimo_resumen": "2026-12-22"
