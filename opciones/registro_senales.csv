@@ -643,3 +643,148 @@ fecha,mercado,ticker,puntuacion,precio,sesgo_flujo,motivos,zona_flujo,muro_calls
 2026-12-28,divisas,USD/CAD,18.4,1.43621,carry favorece largo,Reunión de Banco de Canadá en 30 días,,,
 2026-12-28,divisas,GBP/USD,15.3,1.27564,sin sesgo claro,Reunión de Reserva Federal en 30 días,,,
 2026-12-28,divisas,GBP/JPY,11.5,207.625,carry favorece largo,Carry +2.75 pp a favor de largo GBP/JPY,,,
+2026-12-29,acciones,SNOW,76.2,302.31,flujo alcista (calls),"Volatilidad comprimida (percentil 19 del año) | IV (49%) por debajo de la RV (53%) | Flujo inusual 2 contratos, ~4.43 M$ de prima | Resultados en 57 días",310.0,350.0,220.0
+2026-12-29,acciones,TTD,69.0,15.24,flujo alcista (calls),"Volatilidad comprimida (percentil 13 del año) | IV (52%) por debajo de la RV (53%) | Flujo inusual 1 contratos, ~0.21 M$ de prima | Resultados en 58 días | Short interest alto (18% del float)",17.5,20.0,12.5
+2026-12-29,acciones,DASH,65.6,175.22,flujo bajista o cobertura (puts),"Volatilidad comprimida (percentil 1 del año) | Flujo inusual 1 contratos, ~0.22 M$ de prima | Resultados en 50 días",155.0,185.0,150.0
+2026-12-29,acciones,ARM,61.2,187.12,flujo bajista o cobertura (puts),"IV (63%) por debajo de la RV (83%) | Flujo inusual 3 contratos, ~1.12 M$ de prima | Resultados en 36 días | Short interest alto (15% del float)",175.0,280.0,150.0
+2026-12-29,acciones,GFS,60.7,39.03,sin flujo relevante,Volatilidad comprimida (percentil 13 del año) | IV (53%) por debajo de la RV (63%) | Resultados en 43 días | Short interest alto (16% del float),,45.0,30.0
+2026-12-29,acciones,APP,59.8,499.06,flujo alcista (calls),"IV (52%) por debajo de la RV (60%) | Flujo inusual 2 contratos, ~1.21 M$ de prima | Resultados en 43 días",550.0,500.0,300.0
+2026-12-29,acciones,BKNG,59.3,151.58,flujo alcista (calls),"Volatilidad comprimida (percentil 6 del año) | Flujo inusual 1 contratos, ~0.61 M$ de prima | Resultados en 57 días",155.0,158.0,135.0
+2026-12-29,acciones,VRSK,58.4,215.0,sin flujo relevante,Volatilidad comprimida (percentil 9 del año) | IV (28%) por debajo de la RV (28%) | Resultados en 50 días,,220.0,195.0
+2026-12-29,acciones,ABNB,55.3,182.44,sin flujo relevante,Volatilidad comprimida (percentil 4 del año) | Resultados en 44 días,,210.0,165.0
+2026-12-29,acciones,TSLA,55.0,385.83,flujo alcista (calls),"IV (45%) por debajo de la RV (54%) | Flujo inusual 1 contratos, ~47.32 M$ de prima | Resultados en 29 días",410.0,400.0,100.0
+2026-12-29,acciones,ZS,52.1,289.85,sin flujo relevante,Volatilidad comprimida (percentil 18 del año) | IV (54%) por debajo de la RV (75%) | Resultados en 58 días,,370.0,190.0
+2026-12-29,acciones,INTU,49.4,279.92,sin flujo relevante,Volatilidad comprimida (percentil 1 del año) | Resultados en 58 días,,350.0,250.0
+2026-12-29,acciones,USO,49.2,135.5,flujo bajista o cobertura (puts),"Volatilidad comprimida (percentil 11 del año) | IV (33%) por debajo de la RV (41%) | Flujo inusual 1 contratos, ~0.18 M$ de prima",120.0,145.0,115.0
+2026-12-29,acciones,ODFL,49.2,172.61,sin flujo relevante,IV (31%) por debajo de la RV (32%) | Resultados en 36 días,,230.0,160.0
+2026-12-29,acciones,AMGN,48.2,474.83,sin flujo relevante,Volatilidad comprimida (percentil 3 del año) | Resultados en 35 días,,480.0,400.0
+2026-12-29,acciones,SMCI,47.8,26.73,sin flujo relevante,IV (72%) por debajo de la RV (78%) | Resultados en 35 días | Short interest alto (17% del float),,55.0,20.0
+2026-12-29,acciones,AXON,47.8,432.0,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~1.05 M$ de prima | Resultados en 57 días",360.0,450.0,400.0
+2026-12-29,acciones,IDXX,47.4,730.1,sin flujo relevante,Volatilidad comprimida (percentil 4 del año) | Resultados en 34 días,,800.0,690.0
+2026-12-29,acciones,MU,47.3,746.26,flujo alcista (calls),"IV (56%) por debajo de la RV (82%) | Flujo inusual 3 contratos, ~49.42 M$ de prima",850.0,1000.0,700.0
+2026-12-29,acciones,DIS,46.5,135.3,sin flujo relevante,Volatilidad comprimida (percentil 16 del año) | Resultados en 34 días,110.0,145.0,125.0
+2026-12-29,acciones,INTC,46.4,58.44,sin flujo relevante,Volatilidad comprimida (percentil 17 del año) | Resultados en 30 días,,80.0,55.0
+2026-12-29,acciones,WDAY,46.4,166.35,sin flujo relevante,Volatilidad comprimida (percentil 5 del año) | Resultados en 56 días,,200.0,165.0
+2026-12-29,acciones,CDW,46.3,188.68,sin flujo relevante,IV (41%) por debajo de la RV (43%) | Resultados en 36 días,,190.0,135.0
+2026-12-29,acciones,COIN,45.9,98.08,sin flujo relevante,IV (70%) por debajo de la RV (82%) | Resultados en 44 días,,200.0,80.0
+2026-12-29,acciones,GLD,45.5,329.02,flujo alcista (calls),"Flujo inusual 2 contratos, ~6.57 M$ de prima",340.0,500.0,325.0
+2026-12-29,acciones,SOFI,43.8,13.15,sin flujo relevante,Volatilidad comprimida (percentil 16 del año) | Resultados en 31 días | Short interest alto (17% del float),8.0,20.0,10.0
+2026-12-29,acciones,ADP,42.5,319.25,sin flujo relevante,Volatilidad comprimida (percentil 11 del año) | Resultados en 29 días,,340.0,270.0
+2026-12-29,acciones,AMZN,40.9,274.04,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.91 M$ de prima | Resultados en 37 días",330.0,320.0,225.0
+2026-12-29,acciones,CSGP,40.8,31.84,sin flujo relevante,IV (49%) por debajo de la RV (54%) | Resultados en 56 días,,45.0,20.0
+2026-12-29,acciones,XOM,40.6,161.4,sin flujo relevante,IV (27%) por debajo de la RV (29%) | Resultados en 31 días,,200.0,140.0
+2026-12-29,acciones,PEP,40.1,141.34,sin flujo relevante,Resultados en 43 días,,145.0,120.0
+2026-12-29,acciones,JPM,40.0,311.42,flujo bajista o cobertura (puts),"Flujo inusual 2 contratos, ~9.25 M$ de prima | Resultados en 16 días",290.0,330.0,260.0
+2026-12-29,acciones,CMCSA,40.0,27.53,flujo mixto,"IV (40%) por debajo de la RV (41%) | Flujo inusual 5 contratos, ~0.32 M$ de prima | Resultados en 30 días",30.0,30.0,25.0
+2026-12-29,acciones,AMD,39.5,484.13,flujo bajista o cobertura (puts),"IV (61%) por debajo de la RV (85%) | Flujo inusual 1 contratos, ~0.26 M$ de prima | Resultados en 35 días",200.0,650.0,170.0
+2026-12-29,acciones,REGN,39.4,1040.0,sin flujo relevante,Volatilidad comprimida (percentil 15 del año) | Resultados en 31 días,,1080.0,600.0
+2026-12-29,acciones,CTSH,39.2,61.06,sin flujo relevante,Volatilidad comprimida (percentil 15 del año) | Resultados en 36 días,,80.0,50.0
+2026-12-29,acciones,TEAM,39.2,127.47,sin flujo relevante,Volatilidad comprimida (percentil 15 del año) | Resultados en 37 días,,150.0,125.0
+2026-12-29,acciones,MNST,39.1,44.35,sin flujo relevante,Resultados en 58 días,,52.5,38.75
+2026-12-29,acciones,SHOP,39.0,175.07,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~4.19 M$ de prima | Resultados en 43 días",170.0,200.0,115.0
+2026-12-29,acciones,MSTR,38.4,63.6,flujo alcista (calls),"IV (87%) por debajo de la RV (105%) | Flujo inusual 2 contratos, ~0.16 M$ de prima | Resultados en 37 días",105.0,90.0,30.0
+2026-12-29,acciones,VRTX,38.4,522.51,sin flujo relevante,Volatilidad comprimida (percentil 17 del año) | Resultados en 44 días,,680.0,510.0
+2026-12-29,acciones,MELI,38.2,1515.59,sin flujo relevante,Volatilidad comprimida (percentil 17 del año) | Resultados en 58 días,,1900.0,1340.0
+2026-12-29,acciones,PLTR,38.1,206.82,sin flujo relevante,IV (43%) por debajo de la RV (46%) | Resultados en 34 días,,220.0,100.0
+2026-12-29,acciones,XLE,37.9,62.3,flujo mixto,"IV (22%) por debajo de la RV (27%) | Flujo inusual 4 contratos, ~1.17 M$ de prima",62.0,66.0,60.0
+2026-12-29,acciones,FAST,37.4,52.52,sin flujo relevante,Volatilidad comprimida (percentil 18 del año) | Resultados en 21 días,,57.5,40.0
+2026-12-29,acciones,DDOG,37.4,194.53,sin flujo relevante,IV (56%) por debajo de la RV (72%) | Resultados en 44 días,,230.0,150.0
+2026-12-29,acciones,SMH,37.2,451.88,flujo mixto,"IV (41%) por debajo de la RV (60%) | Flujo inusual 3 contratos, ~2.96 M$ de prima",480.0,500.0,400.0
+2026-12-29,acciones,SPY,37.0,738.58,flujo bajista o cobertura (puts),"IV (13%) por debajo de la RV (20%) | Flujo inusual 33 contratos, ~2.89 M$ de prima",737.0,770.0,700.0
+2026-12-29,acciones,KLAC,37.0,141.76,sin flujo relevante,IV (63%) por debajo de la RV (68%) | Resultados en 30 días,,150.0,140.0
+2026-12-29,acciones,QQQ,36.5,678.67,flujo mixto,"IV (19%) por debajo de la RV (28%) | Flujo inusual 7 contratos, ~2.60 M$ de prima",670.0,700.0,670.0
+2026-12-29,acciones,LRCX,36.4,185.93,sin flujo relevante,IV (71%) por debajo de la RV (73%) | Resultados en 29 días,,250.0,130.0
+2026-12-29,acciones,CCEP,36.4,116.6,sin flujo relevante,Resultados en 51 días,,130.0,100.0
+2026-12-29,acciones,FANG,35.8,175.01,sin flujo relevante,IV (29%) por debajo de la RV (32%) | Resultados en 55 días,,210.0,90.0
+2026-12-29,acciones,MDB,35.5,282.14,flujo bajista o cobertura (puts),"IV (58%) por debajo de la RV (86%) | Flujo inusual 2 contratos, ~0.21 M$ de prima",190.0,350.0,280.0
+2026-12-29,acciones,IWM,35.4,267.21,flujo bajista o cobertura (puts),"IV (16%) por debajo de la RV (18%) | Flujo inusual 3 contratos, ~2.14 M$ de prima",254.0,280.0,250.0
+2026-12-29,acciones,RBLX,35.4,78.48,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~0.29 M$ de prima | Resultados en 37 días",65.0,80.0,40.0
+2026-12-29,acciones,AAPL,35.0,343.76,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~0.09 M$ de prima | Resultados en 30 días",285.0,360.0,310.0
+2026-12-29,acciones,ON,34.8,69.19,sin flujo relevante,IV (57%) por debajo de la RV (69%) | Resultados en 41 días,,75.0,50.0
+2026-12-29,acciones,BKR,34.4,48.69,sin flujo relevante,Resultados en 29 días,,55.0,45.0
+2026-12-29,acciones,PYPL,34.3,56.81,sin flujo relevante,Resultados en 35 días,,65.0,45.0
+2026-12-29,acciones,QCOM,34.3,164.41,sin flujo relevante,IV (45%) por debajo de la RV (57%) | Resultados en 36 días,,200.0,140.0
+2026-12-29,acciones,DXCM,33.7,81.76,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.45 M$ de prima | Resultados en 44 días",90.0,85.0,60.0
+2026-12-29,acciones,FXI,33.6,31.42,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.21 M$ de prima",32.0,39.0,29.0
+2026-12-29,acciones,META,33.0,729.11,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~1.39 M$ de prima | Resultados en 29 días",705.0,900.0,500.0
+2026-12-29,acciones,NXPI,32.5,271.95,sin flujo relevante,IV (48%) por debajo de la RV (63%) | Resultados en 34 días,,330.0,210.0
+2026-12-29,acciones,CRWD,32.2,259.28,sin flujo relevante,IV (52%) por debajo de la RV (74%),,300.0,230.0
+2026-12-29,acciones,AMAT,32.2,303.99,sin flujo relevante,IV (59%) por debajo de la RV (70%) | Resultados en 44 días,,420.0,270.0
+2026-12-29,acciones,CVX,32.1,213.21,sin flujo relevante,IV (29%) por debajo de la RV (29%) | Resultados en 31 días,,240.0,185.0
+2026-12-29,acciones,RIVN,32.0,12.71,sin flujo relevante,IV (61%) por debajo de la RV (69%) | Resultados en 44 días,11.0,13.0,7.0
+2026-12-29,acciones,KHC,32.0,24.61,sin flujo relevante,IV (28%) por debajo de la RV (30%) | Resultados en 43 días,,27.5,22.5
+2026-12-29,acciones,CTAS,31.9,229.5,sin flujo relevante,IV (21%) por debajo de la RV (23%),,230.0,200.0
+2026-12-29,acciones,XLV,31.6,181.35,flujo bajista o cobertura (puts),"Flujo inusual 5 contratos, ~0.64 M$ de prima",180.0,195.0,110.0
+2026-12-29,acciones,PANW,31.3,500.11,sin flujo relevante,IV (49%) por debajo de la RV (65%) | Resultados en 49 días,,540.0,400.0
+2026-12-29,acciones,SBUX,31.2,107.89,sin flujo relevante,Resultados en 29 días,85.0,120.0,95.0
+2026-12-29,acciones,AZN,31.0,178.18,sin flujo relevante,Resultados en 42 días,,190.0,165.0
+2026-12-29,acciones,SLV,30.7,37.72,sin flujo relevante,IV (43%) por debajo de la RV (45%),56.0,55.0,30.0
+2026-12-29,acciones,BIIB,30.7,303.62,sin flujo relevante,IV (36%) por debajo de la RV (65%) | Resultados en 37 días,,330.0,250.0
+2026-12-29,acciones,AEP,30.6,126.9,sin flujo relevante,IV (19%) por debajo de la RV (21%) | Resultados en 58 días,,135.0,120.0
+2026-12-29,acciones,ADSK,30.5,216.89,sin flujo relevante,Resultados en 58 días,,250.0,200.0
+2026-12-29,acciones,ISRG,30.2,436.4,sin flujo relevante,Resultados en 23 días,,500.0,350.0
+2026-12-29,acciones,NVDA,30.0,141.85,sin flujo relevante,IV (49%) por debajo de la RV (69%) | Resultados en 57 días,,200.0,100.0
+2026-12-29,acciones,GOOGL,30.0,290.16,sin flujo relevante,IV (33%) por debajo de la RV (40%) | Resultados en 36 días,670.0,320.0,250.0
+2026-12-29,acciones,GOOG,30.0,285.76,sin flujo relevante,IV (32%) por debajo de la RV (40%) | Resultados en 36 días,,300.0,280.0
+2026-12-29,acciones,CSCO,30.0,132.2,sin flujo relevante,IV (36%) por debajo de la RV (40%) | Resultados en 43 días,,135.0,100.0
+2026-12-29,acciones,TXN,30.0,295.19,sin flujo relevante,IV (46%) por debajo de la RV (54%) | Resultados en 28 días,,350.0,240.0
+2026-12-29,acciones,ADI,30.0,362.43,sin flujo relevante,IV (45%) por debajo de la RV (56%) | Resultados en 50 días,,400.0,290.0
+2026-12-29,acciones,SNPS,30.0,420.43,sin flujo relevante,IV (48%) por debajo de la RV (66%) | Resultados en 57 días,,540.0,420.0
+2026-12-29,acciones,CDNS,30.0,278.42,sin flujo relevante,IV (45%) por debajo de la RV (67%) | Resultados en 51 días,,400.0,250.0
+2026-12-29,acciones,ORLY,30.0,90.63,sin flujo relevante,IV (24%) por debajo de la RV (26%) | Resultados en 43 días,,100.0,85.0
+2026-12-29,acciones,CEG,30.0,275.06,sin flujo relevante,IV (42%) por debajo de la RV (51%) | Resultados en 57 días,,300.0,250.0
+2026-12-29,acciones,FTNT,30.0,202.79,sin flujo relevante,IV (54%) por debajo de la RV (67%) | Resultados en 37 días,,220.0,150.0
+2026-12-29,acciones,CPRT,30.0,33.96,sin flujo relevante,IV (34%) por debajo de la RV (46%) | Resultados en 51 días,,35.0,30.0
+2026-12-29,acciones,TTWO,30.0,210.2,sin flujo relevante,IV (43%) por debajo de la RV (52%) | Resultados en 42 días,,230.0,175.0
+2026-12-29,acciones,GEHC,28.6,80.4,sin flujo relevante,Resultados en 36 días,,85.0,75.0
+2026-12-29,acciones,ROP,28.2,454.75,sin flujo relevante,Resultados en 28 días,,520.0,350.0
+2026-12-29,acciones,COST,27.9,1053.08,flujo bajista o cobertura (puts),"IV (19%) por debajo de la RV (19%) | Flujo inusual 1 contratos, ~0.15 M$ de prima",580.0,1170.0,770.0
+2026-12-29,acciones,XBI,27.3,155.3,sin flujo relevante,Volatilidad comprimida (percentil 11 del año),,175.0,140.0
+2026-12-29,acciones,HON,26.9,234.9,sin flujo relevante,Resultados en 30 días,,270.0,220.0
+2026-12-29,acciones,BA,26.8,161.74,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.23 M$ de prima | Resultados en 28 días",225.0,175.0,145.0
+2026-12-29,acciones,PCAR,26.8,107.46,sin flujo relevante,Resultados en 35 días,,113.2,93.2
+2026-12-29,acciones,GILD,26.4,165.6,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.09 M$ de prima | Resultados en 42 días",185.0,170.0,130.0
+2026-12-29,acciones,MRVL,25.6,161.91,sin flujo relevante,IV (64%) por debajo de la RV (72%),,200.0,150.0
+2026-12-29,acciones,LIN,25.3,510.27,sin flujo relevante,Resultados en 37 días,,540.0,500.0
+2026-12-29,acciones,MAR,24.4,406.12,sin flujo relevante,Resultados en 42 días,,450.0,370.0
+2026-12-29,acciones,BAC,24.3,47.23,sin flujo relevante,Resultados en 17 días,,60.0,45.0
+2026-12-29,acciones,XEL,24.3,79.64,sin flujo relevante,Resultados en 37 días,,90.0,70.0
+2026-12-29,acciones,ADBE,24.1,207.25,sin flujo relevante,-,,240.0,190.0
+2026-12-29,acciones,DIA,23.3,504.08,flujo bajista o cobertura (puts),"IV (13%) por debajo de la RV (18%) | Flujo inusual 3 contratos, ~0.23 M$ de prima",443.0,520.0,485.0
+2026-12-29,acciones,MSFT,23.2,463.73,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~0.05 M$ de prima | Resultados en 29 días",355.0,595.0,400.0
+2026-12-29,acciones,CSX,23.0,49.82,sin flujo relevante,Resultados en 30 días,,55.0,45.0
+2026-12-29,acciones,EWZ,22.7,30.12,flujo bajista o cobertura (puts),"Flujo inusual 3 contratos, ~0.48 M$ de prima",29.0,45.0,28.83
+2026-12-29,acciones,NFLX,21.9,64.6,sin flujo relevante,Resultados en 23 días,,100.0,50.0
+2026-12-29,acciones,EXC,21.6,44.16,sin flujo relevante,Resultados en 44 días,,45.0,40.0
+2026-12-29,acciones,XLK,21.1,167.34,flujo alcista (calls),"IV (25%) por debajo de la RV (37%) | Flujo inusual 1 contratos, ~0.15 M$ de prima",180.0,200.0,150.0
+2026-12-29,acciones,MRNA,20.7,234.82,sin flujo relevante,Resultados en 45 días,,250.0,220.0
+2026-12-29,acciones,MDLZ,20.7,64.32,sin flujo relevante,Resultados en 35 días,,67.5,57.5
+2026-12-29,acciones,KDP,20.4,33.35,sin flujo relevante,Resultados en 56 días,,35.0,30.0
+2026-12-29,acciones,CHTR,20.0,185.51,sin flujo relevante,Resultados en 31 días | Short interest alto (32% del float),,200.0,90.0
+2026-12-29,acciones,ILMN,19.5,234.18,sin flujo relevante,Resultados en 37 días,,270.0,160.0
+2026-12-29,acciones,PAYX,19.2,113.92,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.07 M$ de prima",120.0,140.0,95.0
+2026-12-29,acciones,UNG,18.7,8.97,flujo alcista (calls),"Flujo inusual 6 contratos, ~0.36 M$ de prima",9.0,12.0,8.0
+2026-12-29,acciones,UBER,18.0,60.86,sin flujo relevante,Resultados en 36 días,,75.0,50.0
+2026-12-29,acciones,LULU,17.0,99.08,sin flujo relevante,IV (42%) por debajo de la RV (49%),,100.0,65.0
+2026-12-29,acciones,TMUS,15.3,171.25,sin flujo relevante,Resultados en 30 días,,180.0,170.0
+2026-12-29,acciones,XLF,15.0,55.98,sin flujo relevante,IV (16%) por debajo de la RV (17%),,75.0,50.0
+2026-12-29,acciones,TLT,15.0,79.67,sin flujo relevante,IV (11%) por debajo de la RV (11%),74.0,90.0,78.0
+2026-12-29,acciones,AVGO,15.0,404.12,sin flujo relevante,IV (42%) por debajo de la RV (57%),,450.0,150.0
+2026-12-29,acciones,KRE,13.3,61.48,flujo bajista o cobertura (puts),"Flujo inusual 2 contratos, ~0.58 M$ de prima",61.0,74.0,55.0
+2026-12-29,acciones,ROST,12.8,196.77,flujo alcista (calls),"Flujo inusual 1 contratos, ~0.12 M$ de prima",210.0,230.0,180.0
+2026-12-29,acciones,CPER,12.2,32.56,sin flujo relevante,-,,55.0,32.0
+2026-12-29,acciones,ARKK,8.3,76.01,flujo bajista o cobertura (puts),"Flujo inusual 1 contratos, ~0.08 M$ de prima",69.0,90.0,55.0
+2026-12-29,divisas,EUR/USD,51.6,1.06701,carry favorece corto; riesgo de giro alcista si se deshace,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry muy concurrido: riesgo de que se deshaga de golpe | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,USD/MXN,49.0,19.878,carry favorece corto; posible giro bajista del par por posicionamiento,Especuladores muy cortos en MXN (percentil 0 en 3 años) | Carry -2.12 pp a favor de corto USD/MXN | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,AUD/JPY,47.1,106.149,carry favorece largo; posible giro alcista del par por posicionamiento,Especuladores muy cortos en AUD (percentil 8 en 3 años) | Carry +3.60 pp a favor de largo AUD/JPY | Reunión de Banco de la Reserva de Australia en 42 días,,,
+2026-12-29,divisas,EUR/GBP,44.8,0.83388,carry favorece corto; riesgo de giro alcista si se deshace,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry muy concurrido: riesgo de que se deshaga de golpe,,,
+2026-12-29,divisas,NZD/JPY,44.8,87.615,carry favorece largo,Volatilidad comprimida (percentil 14 del año) | Reunión de Banco de la Reserva de Nueva Zelanda en 43 días,,,
+2026-12-29,divisas,USD/JPY,40.5,162.73,carry favorece largo,Carry +2.88 pp a favor de largo USD/JPY | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,NZD/USD,40.4,0.53856,carry favorece corto,Volatilidad comprimida (percentil 18 del año) | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,EUR/JPY,33.1,173.621,carry favorece largo; posible giro alcista del par por posicionamiento,Especuladores muy cortos en EUR (percentil 6 en 3 años),,,
+2026-12-29,divisas,AUD/USD,31.8,0.65257,posible giro alcista del par por posicionamiento,Especuladores muy cortos en AUD (percentil 8 en 3 años) | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,USD/CHF,25.0,0.86447,carry favorece largo,Carry +4.12 pp a favor de largo USD/CHF | Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,EUR/CHF,23.8,0.9221,carry favorece largo; posible giro alcista del par por posicionamiento,Especuladores muy cortos en EUR (percentil 6 en 3 años) | Carry +2.50 pp a favor de largo EUR/CHF,,,
+2026-12-29,divisas,USD/CAD,18.4,1.43502,carry favorece largo,Reunión de Banco de Canadá en 29 días,,,
+2026-12-29,divisas,GBP/USD,15.3,1.27931,sin sesgo claro,Reunión de Reserva Federal en 29 días,,,
+2026-12-29,divisas,GBP/JPY,8.2,208.177,carry favorece largo,Carry +2.75 pp a favor de largo GBP/JPY,,,
