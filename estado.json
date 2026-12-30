@@ -16,12 +16,14 @@
  "CEG|compra|4h": "2026-12-17T13:30:00-05:00",
  "CL=F|compra": "2026-12-17T00:00:00+00:00",
  "COST|venta|4h": "2026-12-15T13:30:00-05:00",
+ "CPRT|venta": "2026-12-28T00:00:00+00:00",
  "CSCO|compra": "2026-12-17T00:00:00+00:00",
  "CTSH|compra|4h": "2026-12-17T13:30:00-05:00",
  "CTSH|venta|4h": "2026-12-16T09:30:00-05:00",
  "DOGE-USD|compra|4h": "2026-12-22T20:00:00+00:00",
  "DXCM|compra|4h": "2026-12-29T13:30:00-05:00",
  "DXCM|venta|4h": "2026-12-15T13:30:00-05:00",
+ "FANG|compra": "2026-12-29T00:00:00+00:00",
  "FAST|venta|4h": "2026-12-16T09:30:00-05:00",
  "GOOGL|compra": "2026-12-21T00:00:00+00:00",
  "GOOGL|compra|4h": "2026-12-24T09:30:00-05:00",
@@ -55,161 +57,6 @@
  "^IBEX|venta": "2026-12-16T00:00:00+00:00",
  "^NDX|compra|4h": "2026-12-21T13:30:00-05:00",
  "_retest": [
-  {
-   "desde": "2026-12-24T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 7323.580461774551,
-   "objetivos": [
-    [
-     7715.905029296875,
-     "resistencia fuerte semanal (4 toques)"
-    ]
-   ],
-   "sim": "^GSPC",
-   "stop_orig": 7290.164536830357
-  },
-  {
-   "desde": "2026-12-17T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 131.6142861502511,
-   "objetivos": [
-    [
-     155.56000366210938,
-     "resistencia fuerte semanal (5 toques)"
-    ],
-    [
-     180.1024990081787,
-     "resistencia fuerte semanal (8 toques)"
-    ],
-    [
-     199.14045036315918,
-     "media 200 (diario)"
-    ]
-   ],
-   "sim": "NVDA",
-   "stop_orig": 117.4735714503697
-  },
-  {
-   "desde": "2026-12-18T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 273.7300033569336,
-   "objetivos": [
-    [
-     307.8299967447917,
-     "resistencia fuerte semanal (3 toques)"
-    ],
-    [
-     334.1892498779297,
-     "media 200 (diario) + resistencia fuerte semanal (5 toques)"
-    ],
-    [
-     344.9945983886719,
-     "directriz semanal"
-    ]
-   ],
-   "sim": "GOOGL",
-   "stop_orig": 270.0602887834821
-  },
-  {
-   "desde": "2026-12-21T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 284.01334163120805,
-   "objetivos": [
-    [
-     307.8299967447917,
-     "resistencia fuerte semanal (3 toques)"
-    ],
-    [
-     334.1474499511719,
-     "media 200 (diario) + resistencia fuerte semanal (5 toques)"
-    ],
-    [
-     342.80096435546875,
-     "directriz semanal"
-    ]
-   ],
-   "sim": "GOOGL",
-   "stop_orig": 258.0997850690569
-  },
-  {
-   "desde": "2026-12-18T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 277.4168415069577,
-   "objetivos": [
-    [
-     331.6974493408203,
-     "media 200 (diario)"
-    ],
-    [
-     336.29000091552734,
-     "resistencia fuerte semanal (4 toques)"
-    ],
-    [
-     344.7299915660511,
-     "directriz semanal"
-    ]
-   ],
-   "sim": "GOOG",
-   "stop_orig": 266.0859676906041
-  },
-  {
-   "desde": "2026-12-17T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 123.06999969482422,
-   "objetivos": [],
-   "sim": "CSCO",
-   "stop_orig": 114.1475751059396
-  },
-  {
-   "desde": "2026-12-17T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 226.60166676839194,
-   "objetivos": [
-    [
-     294.20224380493164,
-     "resistencia fuerte semanal (8 toques)"
-    ],
-    [
-     302.0272605202415,
-     "directriz semanal"
-    ],
-    [
-     331.9911368233817,
-     "resistencia fuerte semanal (7 toques)"
-    ]
-   ],
-   "sim": "CEG",
-   "stop_orig": 243.04475566319056
-  },
-  {
-   "desde": "2026-12-24T00:00:00+00:00",
-   "dir": "compra",
-   "marco": "1d",
-   "nivel": 205.72517231532504,
-   "objetivos": [
-    [
-     224.2414267403739,
-     "resistencia fuerte semanal (14 toques)"
-    ],
-    [
-     236.86744995117186,
-     "media 200 (semanal)"
-    ],
-    [
-     245.07833353678384,
-     "resistencia fuerte semanal (6 toques)"
-    ]
-   ],
-   "sim": "VRSK",
-   "stop_orig": 209.76721605573383
-  },
   {
    "desde": "2026-12-23T13:30:00-05:00",
    "dir": "compra",
@@ -387,27 +234,204 @@
    "stop_orig": 81.27796647208078
   },
   {
-   "desde": "2026-12-29T00:00:00+00:00",
+   "desde": "2026-12-24T00:00:00+00:00",
    "dir": "compra",
-   "marco": "4h",
-   "nivel": 2.247041263750622,
+   "marco": "1d",
+   "nivel": 7323.580461774551,
    "objetivos": [
     [
-     2.3572964568932853,
-     "resistencia fuerte diario (24 toques)"
-    ],
-    [
-     2.5112066798739963,
-     "resistencia fuerte diario (9 toques)"
-    ],
-    [
-     2.621144496202469,
-     "media 200 (4h)"
+     7715.905029296875,
+     "resistencia fuerte semanal (4 toques)"
     ]
    ],
-   "sim": "NEAR-USD",
-   "stop_orig": 2.11983357327325
+   "sim": "^GSPC",
+   "stop_orig": 7290.164536830357
+  },
+  {
+   "desde": "2026-12-17T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 131.6142861502511,
+   "objetivos": [
+    [
+     155.56000366210938,
+     "resistencia fuerte semanal (5 toques)"
+    ],
+    [
+     180.1024990081787,
+     "resistencia fuerte semanal (8 toques)"
+    ],
+    [
+     199.14045036315918,
+     "media 200 (diario)"
+    ]
+   ],
+   "sim": "NVDA",
+   "stop_orig": 117.4735714503697
+  },
+  {
+   "desde": "2026-12-18T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 273.7300033569336,
+   "objetivos": [
+    [
+     307.8299967447917,
+     "resistencia fuerte semanal (3 toques)"
+    ],
+    [
+     334.1892498779297,
+     "media 200 (diario) + resistencia fuerte semanal (5 toques)"
+    ],
+    [
+     344.9945983886719,
+     "directriz semanal"
+    ]
+   ],
+   "sim": "GOOGL",
+   "stop_orig": 270.0602887834821
+  },
+  {
+   "desde": "2026-12-21T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 284.01334163120805,
+   "objetivos": [
+    [
+     307.8299967447917,
+     "resistencia fuerte semanal (3 toques)"
+    ],
+    [
+     334.1474499511719,
+     "media 200 (diario) + resistencia fuerte semanal (5 toques)"
+    ],
+    [
+     342.80096435546875,
+     "directriz semanal"
+    ]
+   ],
+   "sim": "GOOGL",
+   "stop_orig": 258.0997850690569
+  },
+  {
+   "desde": "2026-12-18T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 277.4168415069577,
+   "objetivos": [
+    [
+     331.6974493408203,
+     "media 200 (diario)"
+    ],
+    [
+     336.29000091552734,
+     "resistencia fuerte semanal (4 toques)"
+    ],
+    [
+     344.7299915660511,
+     "directriz semanal"
+    ]
+   ],
+   "sim": "GOOG",
+   "stop_orig": 266.0859676906041
+  },
+  {
+   "desde": "2026-12-17T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 123.06999969482422,
+   "objetivos": [],
+   "sim": "CSCO",
+   "stop_orig": 114.1475751059396
+  },
+  {
+   "desde": "2026-12-17T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 226.60166676839194,
+   "objetivos": [
+    [
+     294.20224380493164,
+     "resistencia fuerte semanal (8 toques)"
+    ],
+    [
+     302.0272605202415,
+     "directriz semanal"
+    ],
+    [
+     331.9911368233817,
+     "resistencia fuerte semanal (7 toques)"
+    ]
+   ],
+   "sim": "CEG",
+   "stop_orig": 243.04475566319056
+  },
+  {
+   "desde": "2026-12-28T00:00:00+00:00",
+   "dir": "venta",
+   "marco": "1d",
+   "nivel": 34.0129997253418,
+   "objetivos": [
+    [
+     33.265750122070315,
+     "soporte fuerte semanal (10 toques)"
+    ],
+    [
+     31.030400114059447,
+     "media 200 (diario)"
+    ],
+    [
+     29.478750228881836,
+     "soporte fuerte semanal (2 toques)"
+    ]
+   ],
+   "sim": "CPRT",
+   "stop_orig": 34.4153562273298
+  },
+  {
+   "desde": "2026-12-24T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 205.72517231532504,
+   "objetivos": [
+    [
+     224.2414267403739,
+     "resistencia fuerte semanal (14 toques)"
+    ],
+    [
+     236.86744995117186,
+     "media 200 (semanal)"
+    ],
+    [
+     245.07833353678384,
+     "resistencia fuerte semanal (6 toques)"
+    ]
+   ],
+   "sim": "VRSK",
+   "stop_orig": 209.76721605573383
+  },
+  {
+   "desde": "2026-12-29T00:00:00+00:00",
+   "dir": "compra",
+   "marco": "1d",
+   "nivel": 173.75,
+   "objetivos": [
+    [
+     182.14500427246094,
+     "resistencia fuerte semanal (8 toques)"
+    ],
+    [
+     191.6955995941162,
+     "media 200 (diario)"
+    ],
+    [
+     195.3000030517578,
+     "resistencia fuerte semanal (3 toques)"
+    ]
+   ],
+   "sim": "FANG",
+   "stop_orig": 174.2381354195731
   }
  ],
- "_ultimo_resumen": "2026-12-28"
+ "_ultimo_resumen": "2026-12-30"
 }
