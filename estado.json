@@ -57,6 +57,7 @@
  "SUI20947-USD|compra": "2026-12-25T00:00:00+00:00",
  "SUI20947-USD|compra|4h": "2026-12-19T00:00:00+00:00",
  "UNI7083-USD|compra|4h": "2026-12-25T08:00:00+00:00",
+ "UNI7083-USD|venta|4h": "2027-01-02T04:00:00+00:00",
  "VRSK|compra": "2026-12-24T00:00:00+00:00",
  "WDAY|compra|4h": "2026-12-30T09:30:00-05:00",
  "^GSPC|compra": "2026-12-24T00:00:00+00:00",
@@ -452,28 +453,6 @@
    "desde": "2027-01-01T20:00:00+00:00",
    "dir": "venta",
    "marco": "4h",
-   "nivel": 1571.9689331054688,
-   "objetivos": [
-    [
-     1517.0278509521484,
-     "media 200 (4h)"
-    ],
-    [
-     1468.728047688802,
-     "soporte fuerte diario (6 toques)"
-    ],
-    [
-     1370.2046508789062,
-     "soporte fuerte diario (10 toques)"
-    ]
-   ],
-   "sim": "ETH-USD",
-   "stop_orig": 1628.35126953125
-  },
-  {
-   "desde": "2027-01-01T20:00:00+00:00",
-   "dir": "venta",
-   "marco": "4h",
    "nivel": 463.903386252267,
    "objetivos": [
     [
@@ -491,6 +470,50 @@
    ],
    "sim": "BNB-USD",
    "stop_orig": 466.34393332345144
+  },
+  {
+   "desde": "2027-01-02T00:00:00+00:00",
+   "dir": "venta",
+   "marco": "4h",
+   "nivel": 4.647825215544017,
+   "objetivos": [
+    [
+     4.272307505607605,
+     "media 200 (4h)"
+    ],
+    [
+     4.2525967296801115,
+     "soporte fuerte diario (19 toques)"
+    ],
+    [
+     4.006783266862233,
+     "soporte fuerte diario (12 toques)"
+    ]
+   ],
+   "sim": "UNI7083-USD",
+   "stop_orig": 4.833490238870893
+  },
+  {
+   "desde": "2027-01-02T04:00:00+00:00",
+   "dir": "venta",
+   "marco": "4h",
+   "nivel": 4.499648409230368,
+   "objetivos": [
+    [
+     4.271293504238129,
+     "media 200 (4h)"
+    ],
+    [
+     4.2525967296801115,
+     "soporte fuerte diario (19 toques)"
+    ],
+    [
+     4.006783266862233,
+     "soporte fuerte diario (12 toques)"
+    ]
+   ],
+   "sim": "UNI7083-USD",
+   "stop_orig": 4.66132231099265
   }
  ],
  "_ultimo_resumen": "2027-01-01"
